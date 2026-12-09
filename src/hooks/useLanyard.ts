@@ -61,11 +61,17 @@ export function useLanyard(userId: string) {
     let reconnectTimer: number | null = null;
 
     const connect = () => {
-      const ws = new WebSocket("wss://api.lanyard.rest/socket");
+      if (stopped) return;
+      let ws: WebSocket;
+      try { ws = new WebSocket("wss://api.lanyard.rest/socket"); } catch {
+        reconnectTimer = window.setTimeout(connect, 5000);
+        return;
+      }
       wsRef.current = ws;
 
       ws.onmessage = (ev) => {
-        const msg: Op = JSON.parse(ev.data);
+        let msg: Op;
+        try { msg = JSON.parse(ev.data); } catch { return; }
         if (msg.op === 1 && msg.d?.heartbeat_interval) {
           ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: userId } }));
           if (heartbeatRef.current) window.clearInterval(heartbeatRef.current);
@@ -76,8 +82,10 @@ export function useLanyard(userId: string) {
           }, msg.d.heartbeat_interval);
         } else if (msg.op === 0) {
           if (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE") {
-            setData(msg.d as LanyardData);
-            setConnected(true);
+            if (msg.d?.discord_user?.id === userId) {
+              setData({ ...msg.d, activities: Array.isArray(msg.d.activities) ? msg.d.activities : [] } as LanyardData);
+              setConnected(true);
+            }
           }
         }
       };

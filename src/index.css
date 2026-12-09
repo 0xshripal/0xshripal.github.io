@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -66,8 +65,8 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    background-color: #fafafa;
-    color: #111111;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -75,8 +74,8 @@
   }
 
   ::selection {
-    background: #111111;
-    color: #fafafa;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
   }
 }
 
@@ -90,14 +89,14 @@
 
 /* Editorial card with better shadows */
 .editorial-card {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .editorial-card:hover {
-  border-color: rgba(0, 0, 0, 0.2);
+  border-color: hsl(var(--ring) / .45);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.04);
   transform: translateY(-4px);
 }
@@ -144,14 +143,14 @@
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #fafafa;
+  background: hsl(var(--background));
 }
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d4;
+  background: hsl(var(--border));
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a3a3a3;
+  background: hsl(var(--muted-foreground));
 }
 
 /* Lanyard avatars */
@@ -167,7 +166,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid #ffffff;
+  border: 2px solid hsl(var(--card));
 }
 
 .lanyard-status-online { background-color: #10b981; }
@@ -186,4 +185,35 @@
     radial-gradient(circle at 20% 30%, rgba(0, 0, 0, 0.03) 0%, transparent 50%),
     radial-gradient(circle at 80% 70%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
   animation: gradient-shift 8s ease-in-out infinite;
+}
+
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: 225 12% 7%;
+    --foreground: 0 0% 94%;
+    --border: 225 9% 23%;
+    --card: 225 10% 11%;
+    --card-foreground: 0 0% 94%;
+    --primary: 0 0% 94%;
+    --primary-foreground: 225 12% 7%;
+    --secondary: 225 10% 15%;
+    --secondary-foreground: 0 0% 93%;
+    --muted: 225 10% 14%;
+    --muted-foreground: 220 9% 69%;
+    --accent: 225 10% 19%;
+    --accent-foreground: 0 0% 96%;
+    --input: 225 9% 26%;
+    --ring: 220 10% 65%;
+  }
+}
+html { scroll-padding-top: 88px; }
+body { margin: 0; }
+.dev-terminal { background: #101218; color: #e7eaf0; border: 1px solid #343945; box-shadow: 0 16px 45px rgb(0 0 0 / .16); }
+.terminal-cursor { animation: cursor-blink 1.2s steps(2,start) infinite; }
+@keyframes cursor-blink { to { opacity: 0; } }
+.hero-gradient { background: radial-gradient(ellipse at 75% 30%, hsl(var(--muted-foreground) / .10), transparent 60%); animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

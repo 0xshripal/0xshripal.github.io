@@ -43,10 +43,10 @@ export default function LanyardCard({ userId }: { userId: string }) {
   const { data, connected } = useLanyard(userId);
   useTick(true);
 
-  if (!data) {
+  if (!data?.discord_user) {
     return (
       <div className="editorial-card p-6">
-        <div className="flex items-center gap-3 text-gray-500 text-sm">
+        <div className="flex items-center gap-3 text-muted-foreground text-sm">
           <SiDiscord size={16} />
           <span>{connected ? "Loading..." : "Connecting..."}</span>
         </div>
@@ -64,18 +64,18 @@ export default function LanyardCard({ userId }: { userId: string }) {
     ? `https://cdn.discordapp.com/avatar-decoration-presets/${decorationAsset}.png?size=160&passthrough=true`
     : null;
 
-  const statusLabel = STATUS_LABELS[data.discord_status] || "Offline";
-  const primaryActivity = data.activities.find((a) => a.type !== 4 && a.name !== "Spotify");
+  const statusLabel = connected ? (STATUS_LABELS[data.discord_status] || "Offline") : "Status unavailable";
+  const primaryActivity = (data.activities ?? []).find((a) => a.type !== 4 && a.name !== "Spotify");
   const spotify = data.spotify;
 
   return (
     <div className="editorial-card p-6">
       <div className="flex items-center gap-2 mb-4">
-        <SiDiscord size={14} className="text-gray-400" />
-        <span className="text-xs text-gray-500">Discord Status</span>
-        <span className="ml-auto flex items-center gap-1.5 text-xs text-gray-400">
-          <span className={`h-1.5 w-1.5 rounded-full ${connected ? "bg-green-500" : "bg-gray-400"}`} />
-          {connected ? "live" : "offline"}
+        <SiDiscord size={14} className="text-muted-foreground" />
+        <span className="text-xs text-muted-foreground">Discord Status</span>
+        <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className={`h-1.5 w-1.5 rounded-full ${connected ? "bg-green-500" : "bg-muted-foreground"}`} />
+          {connected ? "live" : "reconnecting"}
         </span>
       </div>
 
@@ -90,7 +90,7 @@ export default function LanyardCard({ userId }: { userId: string }) {
           <img
             src={avatar}
             alt={u.username}
-            className="h-12 w-12 rounded-full ring-1 ring-gray-200 object-cover lanyard-avatar group-hover/profile:ring-indigo-400 transition-all"
+            className="h-12 w-12 rounded-full ring-1 ring-border object-cover lanyard-avatar group-hover/profile:ring-indigo-400 transition-all"
           />
           {decorationUrl && (
             <img
@@ -100,19 +100,19 @@ export default function LanyardCard({ userId }: { userId: string }) {
             />
           )}
           <span
-            className={`lanyard-status lanyard-status-${data.discord_status} z-20`}
+            className={`lanyard-status lanyard-status-${connected ? data.discord_status : "offline"} z-20`}
             title={statusLabel}
             aria-label={statusLabel}
           />
         </div>
         <div className="min-w-0">
           <div className="text-sm font-medium truncate group-hover/profile:text-[#5865F2] transition-colors">{u.global_name || u.username}</div>
-          <div className="text-xs text-gray-500 truncate">@{u.username}</div>
+          <div className="text-xs text-muted-foreground truncate">@{u.username}</div>
         </div>
       </a>
 
       {(primaryActivity || spotify) && (
-        <div className="space-y-2 pt-4 border-t border-gray-100">
+        <div className="space-y-2 pt-4 border-t border-border">
           {spotify && (
             <ActivityRow
               icon={<SiSpotify className="text-green-600" size={12} />}
@@ -160,13 +160,13 @@ function ActivityRow({
   elapsed?: number;
 }) {
   const now = Date.now();
-  const pct = progress
+  const pct = progress && progress.end > progress.start
     ? Math.min(100, Math.max(0, ((now - progress.start) / (progress.end - progress.start)) * 100))
     : null;
 
   return (
-    <div className="p-3 bg-gray-50 rounded-lg">
-      <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-2">
+    <div className="p-3 bg-muted rounded-lg">
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
         {icon}
         <span>{label}</span>
       </div>
@@ -175,22 +175,22 @@ function ActivityRow({
           <img
             src={image}
             alt=""
-            className="h-10 w-10 rounded object-cover ring-1 ring-gray-200 shrink-0"
+            className="h-10 w-10 rounded object-cover ring-1 ring-border shrink-0"
             onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
           />
         )}
         <div className="min-w-0 flex-1">
           <div className="text-sm font-medium truncate">{title}</div>
-          {subtitle && <div className="text-xs text-gray-500 truncate">{subtitle}</div>}
+          {subtitle && <div className="text-xs text-muted-foreground truncate">{subtitle}</div>}
           {elapsed && (
-            <div className="text-xs text-gray-400 mt-1">{formatElapsed(now - elapsed)} elapsed</div>
+            <div className="text-xs text-muted-foreground mt-1">{formatElapsed(now - elapsed)} elapsed</div>
           )}
           {pct !== null && progress && (
             <div className="mt-2">
-              <div className="h-1 w-full rounded-full bg-gray-200 overflow-hidden">
+              <div className="h-1 w-full rounded-full bg-border overflow-hidden">
                 <div className="h-full bg-green-500 transition-all" style={{ width: `${pct}%` }} />
               </div>
-              <div className="flex justify-between text-[10px] text-gray-400 mt-1">
+              <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
                 <span>{formatElapsed(now - progress.start)}</span>
                 <span>{formatElapsed(progress.end - progress.start)}</span>
               </div>

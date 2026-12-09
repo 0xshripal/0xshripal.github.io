@@ -19,14 +19,5 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     cssMinify: true,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ["react", "react-dom", "wouter"],
-          motion: ["framer-motion"],
-          icons: ["react-icons", "lucide-react"],
-        },
-      },
-    },
   },
 });
