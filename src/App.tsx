@@ -22,7 +22,6 @@ import {
 } from "react-icons/si";
 import { Mail, Copy, Check, ArrowUpRight, MessageCircle } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
-import BootLoader from "@/components/BootLoader";
 import KernelShowcase from "@/components/KernelShowcase";
 import LanyardCard from "@/components/LanyardCard";
 import { useLanyard } from "@/hooks/useLanyard";
@@ -617,7 +616,7 @@ function Home() {
 
   return (
     <>
-      <BootLoader />
+
       <div className="min-h-screen bg-background relative">
         <Nav />
         <Hero />
