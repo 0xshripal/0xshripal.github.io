@@ -1,4 +1,4 @@
-import { Component, type ReactNode } from "react";
+import { Component, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
@@ -11,5 +11,15 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
     return this.props.children;
   }
 }
+function ReadyApp() {
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("retry")) {
+      url.searchParams.delete("retry");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
+  }, []);
+  return <App />;
+}
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<ErrorBoundary><App /></ErrorBoundary>);
+if (root) createRoot(root).render(<ErrorBoundary><ReadyApp /></ErrorBoundary>);

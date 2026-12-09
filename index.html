@@ -75,14 +75,21 @@
         }
         function showFailure() {
           var msg = document.getElementById("startup-message");
-          if (msg) msg.textContent = "The portfolio could not start. Reload to try again.";
+          if (!msg) return;
+          var current = new URL(location.href);
+          if (!current.searchParams.has("retry")) {
+            current.searchParams.set("retry", Date.now().toString());
+            location.replace(current.href);
+            return;
+          }
+          msg.textContent = "The portfolio could not start. Reload to try again.";
         }
         window.addEventListener("error", function (event) {
           if (event.target && event.target.tagName === "SCRIPT") showFailure();
           else if (event.error) showFailure();
         }, true);
         window.addEventListener("unhandledrejection", showFailure);
-        setTimeout(showFailure, 8000);
+        setTimeout(showFailure, 4500);
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
