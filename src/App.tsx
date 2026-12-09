@@ -199,7 +199,7 @@ function Hero() {
                 className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mb-6 sm:mb-8 leading-relaxed font-normal"
               >
                 Hey, I'm <strong className="font-semibold text-foreground">Shripal Singh</strong> — a student and software enthusiast from India.
-                I enjoy exploring programming, software internals, and web development.
+                I enjoy game modding, building automation tools, and exploring software internals.
               </motion.p>
 
               <motion.div
@@ -329,7 +329,7 @@ function About() {
                   viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: 0.1 }}
                 >
-                  I enjoy experimenting with code, debugging software, and learning how applications work.
+                  I enjoy game modding, experimenting with code, and developing automation tools that simplify repetitive tasks. I'm curious about how software works under the hood and enjoy debugging and exploring new technologies.
                 </motion.p>
                 <motion.p
                   initial={false}
@@ -346,6 +346,8 @@ function About() {
                 <div className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-4">Core Focus Areas</div>
                 <div className="flex flex-wrap gap-2.5">
                   {[
+                    "Game Modding",
+                    "Automation",
                     "Software Development",
                     "Programming",
                     "Debugging",
