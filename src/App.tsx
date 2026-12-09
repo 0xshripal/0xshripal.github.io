@@ -27,7 +27,7 @@ import { useLanyard } from "@/hooks/useLanyard";
 
 const avatarUrl = `${import.meta.env.BASE_URL}avatar.png`;
 const handImageUrl = `${import.meta.env.BASE_URL}hand-bg.png`;
-const DISCORD_ID = ""; // Optional: your public Discord user ID
+const DISCORD_ID = "1347300034701561906";
 const NAME = "Shripal Singh";
 
 // ── Page slice reveal loader ──────────────────────────────────
@@ -686,7 +686,7 @@ function Footer() {
     <footer className="border-t border-gray-200 py-12 px-6">
       <div className="max-w-4xl mx-auto flex items-center justify-between text-sm text-gray-500">
         <p>
-          <span className="text-black">{NAME}</span> · Adapted from Rai Minimal Portfolio
+          <span className="text-black">{NAME}</span>
         </p>
         <p>© {new Date().getFullYear()}</p>
       </div>
