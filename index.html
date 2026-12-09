@@ -24,17 +24,20 @@
       #intro .panels{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr)}
       #intro .panels i{background:#fafafa;border-right:1px solid #dedede;transform:translateY(0)}
       html[data-resolved-theme="dark"] #intro .panels i{background:#101116;border-color:#292b32}
-      #intro .intro-mark{position:relative;font:600 clamp(26px,5vw,42px)/1.2 system-ui;letter-spacing:-.045em;animation:intro-in .22s ease-out both}
-      #intro .intro-mark span{display:block;height:2px;margin-top:16px;background:currentColor;transform-origin:left;animation:intro-progress .45s ease-out both}
-      #intro.reveal .panels i{animation:intro-out .38s cubic-bezier(.76,0,.24,1) both}
+
+
+      #intro.reveal .panels i{animation:intro-out .42s cubic-bezier(.76,0,.24,1) both}
       #intro.reveal .panels i:nth-child(even){--direction:100%}
-      #intro.reveal .intro-mark{animation:intro-fade .18s ease-out both}
-      @keyframes intro-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-      @keyframes intro-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+      #intro.reveal .panels i:nth-child(2){animation-delay:15ms}
+      #intro.reveal .panels i:nth-child(3){animation-delay:30ms}
+      #intro.reveal .panels i:nth-child(4){animation-delay:45ms}
+      #intro.reveal .panels i:nth-child(5){animation-delay:60ms}
+
+
       @keyframes intro-out{to{transform:translateY(var(--direction,-100%))}}
-      @keyframes intro-fade{to{opacity:0;transform:translateY(-4px)}}
+
       #startup[hidden]{display:none!important}
-      @media(prefers-reduced-motion:reduce){#intro .intro-mark,#intro .intro-mark span{animation:none}#intro.reveal{display:none}}
+      @media(prefers-reduced-motion:reduce){#intro.reveal{display:none}}
     </style>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%23111113%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M44%2012l-1%2014h-1C40%2017%2036%2014%2030%2014c-6%200-10%204-10%209%200%206%205%208%2013%2011%209%204%2013%208%2013%2015%200%209-8%2014-18%2013-5-1-9-3-13-5l1-15h1c2%2011%207%2017%2014%2017%206%200%2010-4%2010-10%200-5-5-8-13-11-9-4-14-8-14-15%200-8%207-13%2016-13%205%200%209%202%2011%203z%22%20transform%3D%22translate(3%200)%20scale(.9)%22%2F%3E%3C%2Fsvg%3E" />
     <script>
@@ -81,7 +84,7 @@
 
   </head>
   <body class="bg-background text-foreground antialiased ">
-    <div id="intro" aria-hidden="true"><div class="panels"><i></i><i></i><i></i><i></i><i></i></div><div class="intro-mark">Shripal Singh<span></span></div></div>
+    <div id="intro" aria-hidden="true"><div class="panels"><i></i><i></i><i></i><i></i><i></i></div></div>
     <div id="root"></div>
     <main id="startup" hidden><h1>Shripal Singh</h1><p role="alert">The portfolio could not start.</p><p><a id="startup-retry" href="/">Try again</a></p></main>
     <noscript><style>#intro{display:none}</style><p style="text-align:center;padding:40px">Enable JavaScript to open the portfolio.</p></noscript>
@@ -116,7 +119,7 @@
           var intro = document.getElementById("intro");
           if (!intro) return;
           intro.classList.add("reveal");
-          setTimeout(function(){intro.remove();}, 430);
+          setTimeout(function(){intro.remove();}, 520);
         }, {once:true});
       })();
     </script>
