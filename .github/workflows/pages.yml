@@ -23,7 +23,8 @@ jobs:
       - run: npm install
       - run: npm run build
         env:
-          PAGES_BASE: ${{ steps.pages.outputs.base_path }}/
+          PAGES_BASE: /
+      - run: node scripts/inline-build.mjs
       - run: |
           cp receive.png dist/receive.png
           touch dist/.nojekyll

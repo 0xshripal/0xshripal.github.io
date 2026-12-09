@@ -64,7 +64,27 @@
 
   </head>
   <body class="bg-background text-foreground antialiased ">
-    <div id="root"><main id="startup"><h1>Shripal Singh</h1><p>Loading portfolio…</p><p><a href="/">Reload website</a></p><noscript>JavaScript is required for the interactive portfolio.</noscript></main></div>
+    <div id="root"><main id="startup"><h1>Shripal Singh</h1><p id="startup-message" role="status">Loading portfolio…</p><p><a id="startup-retry" href="/">Reload website</a></p><noscript>JavaScript is required for the interactive portfolio.</noscript></main></div>
+    <script>
+      (function () {
+        var retry = document.getElementById("startup-retry");
+        if (retry) {
+          var url = new URL(location.href);
+          url.searchParams.set("retry", Date.now().toString());
+          retry.href = url.href;
+        }
+        function showFailure() {
+          var msg = document.getElementById("startup-message");
+          if (msg) msg.textContent = "The portfolio could not start. Reload to try again.";
+        }
+        window.addEventListener("error", function (event) {
+          if (event.target && event.target.tagName === "SCRIPT") showFailure();
+          else if (event.error) showFailure();
+        }, true);
+        window.addEventListener("unhandledrejection", showFailure);
+        setTimeout(showFailure, 8000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

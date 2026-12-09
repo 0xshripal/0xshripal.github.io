@@ -19,5 +19,6 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     cssMinify: true,
+    rollupOptions: { output: { inlineDynamicImports: true } },
   },
 });
