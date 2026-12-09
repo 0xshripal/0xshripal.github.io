@@ -8,19 +8,7 @@
     <meta name="description" content="Personal portfolio of Shripal Singh, student and software enthusiast." />
     <meta name="author" content="Shripal Singh" />
     <meta name="theme-color" content="#fafafa" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111113'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Arial,sans-serif' font-size='38' font-weight='700' fill='white'%3ES%3C/text%3E%3C/svg%3E" />
-    <script>
-      fetch("https://api.lanyard.rest/v1/users/1347300034701561906")
-        .then(function (response) { if (!response.ok) throw new Error("Presence unavailable"); return response.json(); })
-        .then(function (payload) {
-          var user = payload.data && payload.data.discord_user;
-          if (!user || !user.avatar) return;
-          var icon = document.querySelector('link[rel="icon"]');
-          icon.type = "image/png";
-          icon.href = "https://cdn.discordapp.com/avatars/" + user.id + "/" + user.avatar + ".png?size=64";
-        })
-        .catch(function () {});
-    </script>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%23111113%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M44%2012l-1%2014h-1C40%2017%2036%2014%2030%2014c-6%200-10%204-10%209%200%206%205%208%2013%2011%209%204%2013%208%2013%2015%200%209-8%2014-18%2013-5-1-9-3-13-5l1-15h1c2%2011%207%2017%2014%2017%206%200%2010-4%2010-10%200-5-5-8-13-11-9-4-14-8-14-15%200-8%207-13%2016-13%205%200%209%202%2011%203z%22%20transform%3D%22translate(3%200)%20scale(.9)%22%2F%3E%3C%2Fsvg%3E" />
     <!-- DNS Prefetch & Preconnect for High Performance -->
     <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
     <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
