@@ -21,6 +21,7 @@ jobs:
       - uses: actions/configure-pages@v5
         id: pages
       - run: npm install
+      - run: node scripts/cache-profile.mjs
       - run: npm run build
         env:
           PAGES_BASE: /

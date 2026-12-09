@@ -26,8 +26,9 @@ import ThemeToggle from "@/components/ThemeToggle";
 import KernelShowcase from "@/components/KernelShowcase";
 import LanyardCard from "@/components/LanyardCard";
 import { useLanyard } from "@/hooks/useLanyard";
+import { profileSnapshot } from "./profileSnapshot";
 
-const avatarUrl = `${import.meta.env.BASE_URL}avatar.png`;
+const avatarUrl = `${import.meta.env.BASE_URL}${profileSnapshot.avatar}`;
 const DISCORD_ID = "1347300034701561906";
 const NAME = "Shripal Singh";
 
@@ -85,13 +86,14 @@ function Nav() {
   }, []);
 
   const u = data?.discord_user;
-  const liveAvatar = u?.avatar
+  const liveAvatar = u?.avatar && u.avatar !== profileSnapshot.avatarHash
     ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=128`
     : avatarUrl;
   const decorationAsset = u?.avatar_decoration_data?.asset;
-  const decorationUrl = decorationAsset
+  const decorationUrl = decorationAsset && decorationAsset !== profileSnapshot.decorationAsset
     ? `https://cdn.discordapp.com/avatar-decoration-presets/${decorationAsset}.png?size=160&passthrough=true`
-    : null;
+    : (!u || decorationAsset === profileSnapshot.decorationAsset) && profileSnapshot.decoration
+      ? `${import.meta.env.BASE_URL}${profileSnapshot.decoration}` : null;
 
   return (
     <motion.nav
@@ -111,12 +113,17 @@ function Nav() {
           <div className="relative h-8 w-8 sm:h-10 sm:w-10 flex-shrink-0 flex items-center justify-center">
             <img
               src={liveAvatar}
+              loading="eager"
+              fetchPriority="high"
+              onError={(e) => { const img = e.currentTarget; if (img.getAttribute("src") !== avatarUrl) img.src = avatarUrl; }}
               alt="Shripal Singh"
               className="w-full h-full rounded-full object-cover ring-2 ring-border group-hover:ring-ring transition-all"
             />
             {decorationUrl && (
               <img
                 src={decorationUrl}
+                loading="eager"
+                fetchPriority="high"
                 alt="Avatar Decoration"
                 className="absolute -top-[12%] -left-[12%] w-[124%] h-[124%] max-w-none pointer-events-none select-none z-10"
               />
