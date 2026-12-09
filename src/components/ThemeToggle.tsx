@@ -10,5 +10,9 @@ export default function ThemeToggle(){
   media.addEventListener("change",apply);return()=>media.removeEventListener("change",apply);
  },[pref]);
  const options=[{id:"system",label:"System",Icon:Monitor},{id:"light",label:"Light",Icon:Sun},{id:"dark",label:"Dark",Icon:Moon}] as const;
- return <div role="group" aria-label="Color theme" className="flex shrink-0 rounded-lg border border-border bg-card p-0.5">{options.map(({id,label,Icon})=><button key={id} type="button" title={label+" theme"} aria-label={label+" theme"} aria-pressed={pref===id} onClick={()=>setPref(id)} className="theme-switch rounded-md p-1.5 sm:p-2 transition-colors"><Icon size={15}/></button>)}</div>;
+ const index=options.findIndex(option=>option.id===pref);
+ const current=options[index];
+ const next=options[(index+1)%options.length];
+ const Icon=current.Icon;
+ return <button type="button" title={current.label+" theme · Click for "+next.label} aria-label={current.label+" theme selected. Switch to "+next.label+" theme"} onClick={()=>setPref(p=>options[(options.findIndex(o=>o.id===p)+1)%options.length].id)} className="theme-switch inline-flex shrink-0 items-center justify-center h-9 w-9 rounded-xl border border-border bg-card hover:bg-muted hover:text-foreground transition-colors"><Icon size={17} aria-hidden="true"/></button>;
 }
