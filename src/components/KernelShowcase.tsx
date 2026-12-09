@@ -1,17 +1,17 @@
-import { Cpu, Layers3, Terminal, Activity, Binary } from "lucide-react";
+import { ArrowUpRight, Code2, Cpu, Layers3 } from "lucide-react";
+const disciplines=[{Icon:Cpu,title:"Systems programming",detail:"Operating systems · C / C++"},{Icon:Layers3,title:"Software internals",detail:"Architecture · Debugging"},{Icon:Code2,title:"Interface development",detail:"React · TypeScript · C#"}];
 export default function KernelShowcase(){
- return <div className="dev-terminal rounded-2xl overflow-hidden text-left font-mono">
- <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10"><Terminal size={15} className="text-emerald-300"/><span className="text-xs">SYSTEMS WORKBENCH</span><span className="ml-auto text-[10px] text-slate-400">CONCEPT / 01</span></div>
- <div className="kernel-diagram p-3 sm:p-5">
- <svg viewBox="0 0 360 220" className="w-full h-auto" role="img" aria-label="Conceptual architecture diagram showing user interface, system calls, kernel and memory">
- <defs><linearGradient id="chip" x2="1" y2="1"><stop stopColor="#243449"/><stop offset="1" stopColor="#111827"/></linearGradient></defs>
- <g fill="none" stroke="#506278" strokeWidth="1"><path d="M180 54V80M180 144V170M75 112H132M228 112H285"/><path className="kernel-flow" stroke="#5eead4" strokeWidth="2" d="M180 54V80M180 144V170M75 112H132M228 112H285"/></g>
- <g fill="#17212f" stroke="#41546b"><rect x="111" y="12" width="138" height="42" rx="8"/><rect x="5" y="88" width="70" height="48" rx="6"/><rect x="285" y="88" width="70" height="48" rx="6"/><rect x="111" y="170" width="138" height="38" rx="7"/></g>
- <rect x="132" y="80" width="96" height="64" rx="9" fill="url(#chip)" stroke="#5eead4"/>
- <g fill="#5eead4">{Array.from({length:6},(_,i)=><g key={i}><rect x={140+i*14} y="74" width="3" height="6"/><rect x={140+i*14} y="144" width="3" height="6"/></g>)}</g>
- <g textAnchor="middle" fontSize="10" fill="#dbeafe"><text x="180" y="29">USER MODE</text><text x="180" y="43" fill="#94a3b8" fontSize="9">UI / APPLICATION</text><text x="40" y="108">I/O</text><text x="40" y="121" fontSize="8">INTERFACE</text><text x="320" y="108">RAM</text><text x="320" y="121" fontSize="8">MEMORY</text><text x="180" y="106" fill="#5eead4" fontSize="12">KERNEL</text><text x="180" y="122" fontSize="9">CORE LAYER</text><text x="180" y="193">HARDWARE</text></g>
- </svg></div>
- <div className="grid grid-cols-2 gap-2 px-4 pb-4">{[{Icon:Cpu,t:"System internals"},{Icon:Layers3,t:"User / kernel layers"},{Icon:Binary,t:"Low-level concepts"},{Icon:Activity,t:"Interface design"}].map(({Icon,t})=><div key={t} className="rounded-lg border border-white/10 bg-white/5 p-2.5 flex items-center gap-2 text-[10px] sm:text-xs text-slate-300"><Icon size={15} className="shrink-0 text-cyan-300"/>{t}</div>)}</div>
- <div className="px-4 py-3 border-t border-white/10 text-[10px] text-slate-400 flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400"/> Architecture visualization · not live telemetry</div>
- </div>;
+ return <aside className="systems-panel rounded-2xl border border-border bg-card text-left overflow-hidden">
+ <div className="flex justify-between items-center gap-3 px-5 sm:px-6 py-4 border-b border-border"><span className="text-sm font-semibold tracking-tight">Engineering focus</span><span className="text-[10px] font-mono tracking-wider text-muted-foreground">01 / STUDY</span></div>
+ <div className="px-5 sm:px-6 pt-5"><div className="text-[11px] uppercase tracking-widest text-muted-foreground font-mono">System architecture</div><h2 className="mt-2 text-2xl font-semibold tracking-tight">From interface to core.</h2></div>
+ <div className="systems-diagram mx-5 sm:mx-6 mt-5 rounded-xl border border-border bg-muted/30 p-3">
+ <svg viewBox="0 0 360 150" className="w-full h-auto text-foreground" role="img" aria-label="Conceptual software stack from applications through operating systems to hardware">
+ <g fill="none" stroke="currentColor" strokeOpacity=".28" strokeWidth="1"><path d="M180 40V58M180 94V112M78 76H112M248 76H282"/><rect x="108" y="8" width="144" height="32" rx="5"/><rect x="112" y="58" width="136" height="36" rx="5"/><rect x="108" y="112" width="144" height="30" rx="5"/><rect x="8" y="62" width="70" height="28" rx="5"/><rect x="282" y="62" width="70" height="28" rx="5"/></g>
+ <rect x="112" y="58" width="136" height="36" rx="5" fill="currentColor" fillOpacity=".07"/>
+ <g fill="currentColor" fontSize="11" textAnchor="middle" fontFamily="monospace"><text x="180" y="28">APPLICATIONS</text><text x="180" y="79" fontWeight="600">KERNEL / OS</text><text x="180" y="131">HARDWARE</text><text x="43" y="80" fontSize="10">I/O</text><text x="317" y="80" fontSize="10">MEMORY</text></g>
+ </svg>
+ </div>
+ <div className="px-5 sm:px-6 py-3">{disciplines.map(({Icon,title,detail})=><div key={title} className="flex items-center gap-3 py-3 border-b border-border last:border-0"><div className="shrink-0 rounded-lg bg-muted p-2"><Icon size={17}/></div><div className="min-w-0"><div className="text-sm font-medium">{title}</div><div className="text-xs text-muted-foreground mt-0.5">{detail}</div></div></div>)}</div>
+ <a href="#stack" className="flex items-center justify-between border-t border-border px-5 sm:px-6 py-4 text-xs font-medium hover:bg-muted transition-colors">Explore technologies <ArrowUpRight size={14}/></a>
+ </aside>;
 }

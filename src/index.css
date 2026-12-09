@@ -240,17 +240,17 @@ body { margin: 0; }
 .theme-switch { color: hsl(var(--muted-foreground)); }
 .theme-switch[aria-pressed="true"] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 .theme-switch:focus-visible { outline:2px solid hsl(var(--ring)); outline-offset:2px; }
-.boot-sequence {position:fixed;inset:0;z-index:120;pointer-events:none;display:grid;place-items:center;overflow:hidden;animation:boot-dismiss 1.55s linear both;}
-.boot-slices {position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);}
-.boot-slice {background:#101218;border-right:1px solid #303741;animation:boot-slice 1.35s cubic-bezier(.76,0,.24,1) both;animation-delay:calc(var(--slice)*35ms);}
+
+.boot-sequence {position:fixed;inset:0;z-index:120;pointer-events:none;display:grid;place-items:center;overflow:hidden;animation:boot-dismiss .88s linear both;}
+.boot-slices {position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);}
+.boot-slice {background:hsl(var(--background));border-right:1px solid hsl(var(--border));animation:boot-slice .76s cubic-bezier(.76,0,.24,1) both;animation-delay:calc(var(--slice)*20ms);}
 .boot-slice:nth-child(even){--exit:100%;}
-.boot-message {position:relative;color:#f2f4f8;font-family:var(--app-font-mono);animation:boot-message 1.4s both;}
-.boot-progress {height:2px;background:#4ade80;transform-origin:left;animation:boot-progress .85s ease-out both;}
-@keyframes boot-slice {0%,62%{transform:translateY(0)}100%{transform:translateY(var(--exit,-100%))}}
-@keyframes boot-message {0%{opacity:0;transform:translateY(8px)}15%,62%{opacity:1;transform:translateY(0)}90%,100%{opacity:0}}
+.boot-message {position:relative;color:hsl(var(--foreground));animation:boot-message .78s both;}
+.boot-progress {height:2px;background:hsl(var(--foreground));transform-origin:left;animation:boot-progress .42s ease-out both;}
+@keyframes boot-slice {0%,48%{transform:translateY(0)}100%{transform:translateY(var(--exit,-100%))}}
+@keyframes boot-message {0%{opacity:0;transform:translateY(5px)}16%,48%{opacity:1;transform:translateY(0)}82%,100%{opacity:0}}
 @keyframes boot-progress {from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes boot-dismiss {0%,98%{visibility:visible}100%{visibility:hidden}}
-.kernel-diagram {background-image:linear-gradient(rgb(148 163 184 / .09) 1px,transparent 1px),linear-gradient(90deg,rgb(148 163 184 / .09) 1px,transparent 1px);background-size:24px 24px;}
-.kernel-flow {stroke-dasharray:5 8;animation:kernel-flow 2.4s linear infinite;}
-@keyframes kernel-flow {to{stroke-dashoffset:-26}}
-@media(prefers-reduced-motion:reduce){.boot-sequence{display:none}.kernel-flow{animation:none}}
+@keyframes boot-dismiss {0%,99%{visibility:visible}100%{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.boot-sequence{display:none}}
+.systems-panel {box-shadow:0 12px 36px rgb(0 0 0 / .07);}
+.systems-diagram {background-image:radial-gradient(hsl(var(--muted-foreground) / .16) .7px,transparent .7px);background-size:18px 18px;}
