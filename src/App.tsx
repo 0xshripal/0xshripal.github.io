@@ -10,6 +10,7 @@ import {
   SiCloudflare,
   SiGit,
   SiDiscord,
+  SiInstagram,
   SiJavascript,
   SiTypescript,
   SiPython,
@@ -585,7 +586,23 @@ function Contact() {
           <p className="text-4xl md:text-5xl font-bold mb-16 max-w-2xl">Connect with me</p>
         </FadeIn>
         <div className="grid lg:grid-cols-2 gap-12">
-          <FadeIn delay={0.1}><div className="editorial-card p-8"><h3 className="text-xl font-bold mb-6">Get in Touch</h3><p className="text-muted-foreground">Public contact links will be added here.</p></div></FadeIn>
+          <FadeIn delay={0.1}>
+            <div className="editorial-card p-6 sm:p-8 rounded-2xl">
+              <h3 className="text-xl font-bold mb-5">Get in Touch</h3>
+              <div className="grid gap-3">
+                <a href="mailto:0xshripal@gmail.com" className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 hover:bg-muted hover:border-ring transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                  <span className="shrink-0 rounded-lg bg-muted p-2.5"><Mail size={19} aria-hidden="true" /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Email</span><span className="block text-xs sm:text-sm text-muted-foreground break-all">0xshripal@gmail.com</span></span>
+                  <ArrowUpRight size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+                </a>
+                <a href="https://www.instagram.com/0x_shripal/" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 hover:bg-muted hover:border-ring transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                  <span className="shrink-0 rounded-lg bg-muted p-2.5"><SiInstagram size={19} aria-hidden="true" /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Instagram</span><span className="block text-xs sm:text-sm text-muted-foreground">@0x_shripal</span></span>
+                  <ArrowUpRight size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </FadeIn>
           <FadeIn delay={0.2}>{DISCORD_ID ? <LanyardCard userId={DISCORD_ID} /> : <div className="editorial-card p-6"><p className="text-sm text-muted-foreground">Social profiles coming soon.</p></div>}</FadeIn>
         </div>
       </div>
