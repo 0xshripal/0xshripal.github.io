@@ -21,6 +21,9 @@ import {
   SiSqlite,
 } from "react-icons/si";
 import { Mail, Copy, Check, ArrowUpRight, MessageCircle } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
+import BootLoader from "@/components/BootLoader";
+import KernelShowcase from "@/components/KernelShowcase";
 import LanyardCard from "@/components/LanyardCard";
 import { useLanyard } from "@/hooks/useLanyard";
 
@@ -99,7 +102,7 @@ function Nav() {
         scrolled ? "bg-card/90 backdrop-blur-xl border-b border-border/80 shadow-sm" : ""
       }`}
     >
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-y-2">
         <motion.a
           href="#top"
           whileHover={{ scale: 1.05 }}
@@ -122,7 +125,7 @@ function Nav() {
           <span className="font-semibold text-sm sm:text-base text-foreground tracking-tight">Shripal Singh</span>
         </motion.a>
 
-        <div className="flex items-center gap-2.5 sm:gap-4 md:gap-8">
+        <div className="flex items-center gap-2 sm:gap-4 md:gap-6 max-sm:w-full max-sm:justify-between">
           <a href="#about" className="text-xs sm:text-sm md:text-base text-muted-foreground hover:text-foreground transition-colors">
             About
           </a>
@@ -132,6 +135,7 @@ function Nav() {
           <a href="#stack" className="text-xs sm:text-sm md:text-base text-muted-foreground hover:text-foreground transition-colors">
             Stack
           </a>
+          <ThemeToggle />
           <motion.a
             href="#contact"
             whileHover={{ scale: 1.05 }}
@@ -167,7 +171,7 @@ function FadeIn({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 
 function Hero() {
   return (
-    <section id="top" className="relative min-h-[60vh] flex flex-col justify-center px-4 sm:px-6 pt-24 sm:pt-28 pb-6 sm:pb-12 overflow-hidden">
+    <section id="top" className="relative min-h-[60vh] flex flex-col justify-center px-4 sm:px-6 pt-36 sm:pt-28 pb-6 sm:pb-12 overflow-hidden">
       {/* Subtle gradient only */}
       <div className="absolute inset-0 hero-gradient pointer-events-none" />
 
@@ -230,28 +234,7 @@ function Hero() {
               </motion.div>
             </div>
 
-            <div className="lg:col-span-5 min-w-0 w-full">
-              <div className="dev-terminal rounded-2xl overflow-hidden text-left">
-                <div className="flex items-center gap-2 px-5 py-4 border-b border-white/10">
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                  <span className="ml-auto font-mono text-xs text-slate-400">developer.ts</span>
-                </div>
-                <div className="p-5 sm:p-7 font-mono text-xs sm:text-sm leading-loose break-words">
-                  <div className="text-slate-400">// Always learning.</div>
-                  <div><span className="text-violet-300">const</span> developer = {"{"}</div>
-                  <div className="pl-4">name: <span className="text-emerald-300">"Shripal Singh"</span>,</div>
-                  <div className="pl-4">focus: <span className="text-emerald-300">"Software & Web"</span>,</div>
-                  <div className="pl-4">learning: <span className="text-sky-300">true</span>,</div>
-                  <div>{"}"};</div>
-                  <div className="mt-4 text-emerald-300">❯ build. learn. repeat. <span className="terminal-cursor" aria-hidden="true">▌</span></div>
-                </div>
-                <div className="flex flex-wrap gap-2 p-5 border-t border-white/10">
-                  {["React", "TypeScript", "C#", "C++"].map((item) => <span key={item} className="px-2.5 py-1 rounded-md border border-white/15 text-slate-300 text-xs font-mono">{item}</span>)}
-                </div>
-              </div>
-            </div>
+            <div className="lg:col-span-5 min-w-0 w-full"><KernelShowcase /></div>
           </div>
 
           {/* Quick Metrics Strip */}
@@ -634,7 +617,7 @@ function Home() {
 
   return (
     <>
-
+      <BootLoader />
       <div className="min-h-screen bg-background relative">
         <Nav />
         <Hero />

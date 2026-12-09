@@ -8,9 +8,17 @@
     <meta name="description" content="Personal portfolio of Shripal Singh, student and software enthusiast." />
     <meta name="author" content="Shripal Singh" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)" />
-    <style>html{color-scheme:light dark;background:#fafafa;color:#111} @media(prefers-color-scheme:dark){html{background:#101116;color:#eee}} body{margin:0} #startup{min-height:100vh;display:grid;place-content:center;text-align:center;font:16px system-ui;padding:24px;box-sizing:border-box} #startup a{color:inherit}</style>
+    <meta name="theme-color" content="#fafafa" />
+    <script>
+      (function(){
+        var pref="system";
+        try {var saved=localStorage.getItem("theme-preference");if(saved==="light"||saved==="dark")pref=saved;}catch(e){}
+        var dark=pref==="dark"||(pref==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.resolvedTheme=dark?"dark":"light";
+        document.querySelector('meta[name="theme-color"]').content=dark?"#101116":"#fafafa";
+      })();
+    </script>
+    <style>html{color-scheme:light;background:#fafafa;color:#111}html[data-resolved-theme="dark"]{color-scheme:dark;background:#101116;color:#eee}@media(prefers-color-scheme:dark){html:not([data-resolved-theme]){color-scheme:dark;background:#101116;color:#eee}}body{margin:0}#startup{min-height:100vh;display:grid;place-content:center;text-align:center;font:16px system-ui;padding:24px;box-sizing:border-box}#startup a{color:inherit}</style>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%23111113%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M44%2012l-1%2014h-1C40%2017%2036%2014%2030%2014c-6%200-10%204-10%209%200%206%205%208%2013%2011%209%204%2013%208%2013%2015%200%209-8%2014-18%2013-5-1-9-3-13-5l1-15h1c2%2011%207%2017%2014%2017%206%200%2010-4%2010-10%200-5-5-8-13-11-9-4-14-8-14-15%200-8%207-13%2016-13%205%200%209%202%2011%203z%22%20transform%3D%22translate(3%200)%20scale(.9)%22%2F%3E%3C%2Fsvg%3E" />
     <script>
       async function updateDiscordFavicon() {

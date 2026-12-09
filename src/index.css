@@ -189,7 +189,7 @@
 
 :root { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-resolved-theme]) {
     color-scheme: dark;
     --background: 225 12% 7%;
     --foreground: 0 0% 94%;
@@ -208,6 +208,24 @@
     --ring: 220 10% 65%;
   }
 }
+:root[data-resolved-theme="dark"] {
+    color-scheme: dark;
+    --background: 225 12% 7%;
+    --foreground: 0 0% 94%;
+    --border: 225 9% 23%;
+    --card: 225 10% 11%;
+    --card-foreground: 0 0% 94%;
+    --primary: 0 0% 94%;
+    --primary-foreground: 225 12% 7%;
+    --secondary: 225 10% 15%;
+    --secondary-foreground: 0 0% 93%;
+    --muted: 225 10% 14%;
+    --muted-foreground: 220 9% 69%;
+    --accent: 225 10% 19%;
+    --accent-foreground: 0 0% 96%;
+    --input: 225 9% 26%;
+    --ring: 220 10% 65%;
+}
 html { scroll-padding-top: 88px; }
 body { margin: 0; }
 .dev-terminal { background: #101218; color: #e7eaf0; border: 1px solid #343945; box-shadow: 0 16px 45px rgb(0 0 0 / .16); }
@@ -217,3 +235,22 @@ body { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+@media(max-width:639px){html{scroll-padding-top:138px}}
+.theme-switch { color: hsl(var(--muted-foreground)); }
+.theme-switch[aria-pressed="true"] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.theme-switch:focus-visible { outline:2px solid hsl(var(--ring)); outline-offset:2px; }
+.boot-sequence {position:fixed;inset:0;z-index:120;pointer-events:none;display:grid;place-items:center;overflow:hidden;animation:boot-dismiss 1.55s linear both;}
+.boot-slices {position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);}
+.boot-slice {background:#101218;border-right:1px solid #303741;animation:boot-slice 1.35s cubic-bezier(.76,0,.24,1) both;animation-delay:calc(var(--slice)*35ms);}
+.boot-slice:nth-child(even){--exit:100%;}
+.boot-message {position:relative;color:#f2f4f8;font-family:var(--app-font-mono);animation:boot-message 1.4s both;}
+.boot-progress {height:2px;background:#4ade80;transform-origin:left;animation:boot-progress .85s ease-out both;}
+@keyframes boot-slice {0%,62%{transform:translateY(0)}100%{transform:translateY(var(--exit,-100%))}}
+@keyframes boot-message {0%{opacity:0;transform:translateY(8px)}15%,62%{opacity:1;transform:translateY(0)}90%,100%{opacity:0}}
+@keyframes boot-progress {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes boot-dismiss {0%,98%{visibility:visible}100%{visibility:hidden}}
+.kernel-diagram {background-image:linear-gradient(rgb(148 163 184 / .09) 1px,transparent 1px),linear-gradient(90deg,rgb(148 163 184 / .09) 1px,transparent 1px);background-size:24px 24px;}
+.kernel-flow {stroke-dasharray:5 8;animation:kernel-flow 2.4s linear infinite;}
+@keyframes kernel-flow {to{stroke-dashoffset:-26}}
+@media(prefers-reduced-motion:reduce){.boot-sequence{display:none}.kernel-flow{animation:none}}
