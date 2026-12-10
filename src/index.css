@@ -360,3 +360,21 @@ a,button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 }
 @supports not (overflow:clip) {.portfolio-shell {overflow-x:hidden;}}
 @media(prefers-reduced-motion:reduce) {.portfolio-shell *, .portfolio-shell *::before,.portfolio-shell *::after {scroll-behavior:auto!important;}}
+
+/* Personal editorial layout: restrained ink, one accent, architectural drawing. */
+:root {--brand:220 57% 37%;--brand-tint:218 36% 94%;--primary:224 25% 15%;--primary-foreground:0 0% 100%;--background:45 20% 98%;--foreground:225 18% 13%;--card:0 0% 100%;--border:220 12% 86%;--muted:220 14% 94%;--muted-foreground:220 12% 39%;}
+:root[data-resolved-theme="dark"] {--brand:215 66% 74%;--brand-tint:220 24% 18%;--primary:218 25% 92%;--primary-foreground:225 22% 12%;--background:222 18% 9%;--foreground:220 18% 94%;--card:222 17% 12%;--border:222 13% 24%;--muted:222 15% 15%;--muted-foreground:220 12% 70%;}
+@media(prefers-color-scheme:dark){:root:not([data-resolved-theme]){--brand:215 66% 74%;--brand-tint:220 24% 18%;--primary:218 25% 92%;--primary-foreground:225 22% 12%;--background:222 18% 9%;--foreground:220 18% 94%;--card:222 17% 12%;--border:222 13% 24%;--muted:222 15% 15%;--muted-foreground:220 12% 70%;}}
+.personal-title {font-size:clamp(2.9rem,7vw,6.2rem);font-weight:650;letter-spacing:-.065em;line-height:.99;}
+.personal-kicker {font-family:var(--app-font-mono);font-size:.7rem;letter-spacing:.06em;color:hsl(var(--muted-foreground));}
+.personal-kicker span {padding-inline:.4rem;color:hsl(var(--brand));}
+.personal-heading {font-size:clamp(2rem,4vw,3.15rem);font-weight:600;letter-spacing:-.045em;line-height:1.12;}
+.personal-section {padding-block:clamp(3rem,7vw,6rem);border-top:1px solid hsl(var(--border));}
+.personal-text-link,.personal-action {display:inline-flex;align-items:center;gap:.45rem;min-height:44px;transition:color .18s,background-color .18s;}
+.personal-text-link {color:hsl(var(--brand));width:fit-content;}
+.personal-text-link:hover {text-decoration:underline;text-underline-offset:4px;}
+.personal-action:hover {background:hsl(var(--primary) / .85);}
+.technical-figure {color:hsl(var(--foreground));max-width:480px;margin-inline:auto;}
+.editorial-card,.editorial-card:hover {box-shadow:none;transform:none;}
+.hero-section {padding-bottom:0;}
+@media(max-width:767px){.personal-title{font-size:clamp(2.6rem,11vw,4rem)}.hero-layout{gap:2rem}.technical-figure{max-width:380px}.hero-foot{margin-top:2rem}.personal-section{padding-block:3rem}}
