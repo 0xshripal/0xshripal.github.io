@@ -14,13 +14,13 @@ export default function KernelShowcase() {
  const reduced=useReducedMotion();
  const current=layers[active];
  return <figure className="technical-figure min-w-0 m-0">
-  <svg viewBox="0 0 440 350" role="group" aria-label="Interactive software architecture. Select a layer to inspect it." className="block w-full h-auto" onPointerLeave={()=>setHover(null)}>
+  <svg viewBox="0 0 440 350" role="group" aria-label="Interactive software architecture. Select a layer to inspect it." className="architecture-svg block w-full h-auto" onPointerLeave={()=>setHover(null)}>
    <defs><pattern id="draft-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="currentColor" strokeOpacity=".07"/></pattern></defs>
    <rect width="440" height="350" fill="url(#draft-grid)"/>
    <g fill="none" stroke="currentColor" strokeOpacity=".26" strokeWidth="1" strokeDasharray="4 5" pointerEvents="none"><path d="M83 94V258M217 32V196M350 94V258M217 157V321"/></g>
    {[2,1,0].map(layer=>{
     const on=active===layer;
-    return <motion.g key={layer} initial={false} animate={{y:layer*76+(on?-8:0)}} transition={{duration:reduced?0:.28,ease:[.22,1,.36,1]}} role="button" tabIndex={0} aria-label={layers[layer].title} aria-pressed={on} onPointerEnter={e=>{if(e.pointerType==="mouse")setHover(layer)}} onFocus={()=>setHover(layer)} onBlur={()=>setHover(null)} onClick={()=>{setSelected(layer);setHover(null)}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelected(layer);setHover(null)}}} style={{cursor:"pointer"}}>
+    return <motion.g key={layer} initial={false} animate={{y:layer*76+(on?-8:0)}} transition={{duration:reduced?0:.160,ease:[.22,1,.36,1]}} className="architecture-layer" aria-hidden="true" onPointerEnter={e=>{if(e.pointerType==="mouse")setHover(layer)}} onPointerLeave={()=>setHover(null)} onClick={()=>{setSelected(layer);setHover(null)}} style={{cursor:"pointer"}}>
      <path d="M83 94L217 32L350 94L217 157Z" fill={on?"hsl(var(--brand-tint))":"hsl(var(--card))"} stroke={on?"hsl(var(--brand))":"hsl(var(--border))"} strokeWidth={on?1.8:1.2}/>
      <path d="M83 94V104L217 167L350 104V94L217 157Z" fill={on?"hsl(var(--brand-tint))":"hsl(var(--muted))"} stroke={on?"hsl(var(--brand))":"hsl(var(--border))"} strokeWidth="1"/>
      <g pointerEvents="none" transform="matrix(1 -.46 1 .46 112 94)" stroke={on?"hsl(var(--brand))":"currentColor"} strokeWidth="1.2" strokeOpacity={on?.85:.38} fill="none">
@@ -34,9 +34,9 @@ export default function KernelShowcase() {
   </svg>
   <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs font-mono text-muted-foreground"><span>Fig. 01 — Software layers</span><span>Hover or tap to inspect</span></figcaption>
   <div className="flex border-b border-border mt-4" role="group" aria-label="Select architecture layer" onPointerLeave={()=>setHover(null)}>
-   {layers.map((layer,i)=><button key={layer.label} type="button" aria-pressed={active===i} onPointerEnter={e=>{if(e.pointerType==="mouse")setHover(i)}} onClick={()=>{setSelected(i);setHover(null)}} className={'flex-1 min-h-11 text-xs font-mono border-b-2 transition-colors '+(active===i?'border-current brand-text':'border-transparent text-muted-foreground hover:text-foreground')}>{layer.label}</button>)}
+   {layers.map((layer,i)=><button key={layer.label} type="button" aria-pressed={selected===i} onPointerEnter={e=>{if(e.pointerType==="mouse")setHover(i)}} onClick={()=>{setSelected(i);setHover(null)}} className={'architecture-tab flex-1 min-h-11 text-xs font-mono border-b-2 transition-colors '+(active===i?'border-current brand-text':'border-transparent text-muted-foreground hover:text-foreground')}>{layer.label}</button>)}
   </div>
-  <div className="pt-4 min-h-[230px]" aria-live="polite">
+  <div className="architecture-details pt-4 min-h-[245px]" aria-live="polite">
    <motion.div key={active} initial={reduced?false:{opacity:0,y:5}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.2}}>
     <h2 className="text-base font-semibold tracking-tight">{current.title}</h2>
     <p className="text-sm text-muted-foreground leading-relaxed mt-2">{current.description}</p>

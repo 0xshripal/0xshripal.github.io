@@ -26,16 +26,23 @@
       html[data-resolved-theme="dark"] #intro .panels i{background:linear-gradient(155deg,#192139,#101116 65%);border-color:#303b52}
 
 
-      #intro.reveal .panels i{animation:intro-out .72s cubic-bezier(.76,0,.24,1) both}
+      #intro.reveal .panels i{animation:intro-out .58s cubic-bezier(.76,0,.24,1) both}
       #intro.reveal .panels i:nth-child(even){--direction:100%}
-      #intro.reveal .panels i:nth-child(2){animation-delay:45ms}
-      #intro.reveal .panels i:nth-child(3){animation-delay:90ms}
-      #intro.reveal .panels i:nth-child(4){animation-delay:135ms}
-      #intro.reveal .panels i:nth-child(5){animation-delay:180ms}
+      #intro.reveal .panels i:nth-child(2){animation-delay:30ms}
+      #intro.reveal .panels i:nth-child(3){animation-delay:60ms}
+      #intro.reveal .panels i:nth-child(4){animation-delay:90ms}
+      #intro.reveal .panels i:nth-child(5){animation-delay:120ms}
 
 
       @keyframes intro-out{to{transform:translateY(var(--direction,-100%))}}
 
+      #intro .panels i{position:relative;overflow:hidden;font-style:normal}
+      #intro .panels i small{position:absolute;left:clamp(8px,2vw,28px);bottom:12%;font:500 clamp(7px,.85vw,11px)/1.6 ui-monospace,monospace;letter-spacing:.08em;color:#66718a}
+      #intro .panels i small b{display:block;font-weight:500;margin-top:5px;color:#384760}
+      html[data-resolved-theme="dark"] #intro .panels i small{color:#8493ae}
+      html[data-resolved-theme="dark"] #intro .panels i small b{color:#aab9d4}
+      #intro .panels i:nth-child(even) small{bottom:auto;top:12%}
+      @media(max-width:500px){#intro .panels i small b{writing-mode:vertical-rl;letter-spacing:.05em}}
       #startup[hidden]{display:none!important}
       @media(prefers-reduced-motion:reduce){#intro{display:none}}
     </style>
@@ -85,7 +92,7 @@
 
   </head>
   <body class="bg-background text-foreground antialiased ">
-    <div id="intro" aria-hidden="true"><div class="panels"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div id="intro" aria-hidden="true"><div class="panels"><i><small>01 <b>USER SPACE</b></small></i><i><small>02 <b>INTERFACE</b></small></i><i><small>03 <b>SYSTEM CORE</b></small></i><i><small>04 <b>RUNTIME</b></small></i><i><small>05 <b>HARDWARE</b></small></i></div></div>
     <div id="root"></div>
     <main id="startup" hidden><h1>Shripal Singh</h1><p role="alert">The portfolio could not start.</p><p><a id="startup-retry" href="/">Try again</a></p></main>
     <noscript><style>#intro{display:none}</style><p style="text-align:center;padding:40px">Enable JavaScript to open the portfolio.</p></noscript>
@@ -120,7 +127,7 @@
           var intro = document.getElementById("intro");
           if (!intro) return;
           intro.classList.add("reveal");
-          setTimeout(function(){intro.remove();}, 950);
+          setTimeout(function(){intro.remove();}, 740);
         }, {once:true});
       })();
     </script>

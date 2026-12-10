@@ -378,3 +378,13 @@ a,button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .editorial-card,.editorial-card:hover {box-shadow:none;transform:none;}
 .hero-section {padding-bottom:0;}
 @media(max-width:767px){.personal-title{font-size:clamp(2.6rem,11vw,4rem)}.hero-layout{gap:2rem}.technical-figure{max-width:380px}.hero-foot{margin-top:2rem}.personal-section{padding-block:3rem}}
+
+/* SVG is pointer-operated; native buttons retain keyboard access. */
+.architecture-svg {user-select:none;-webkit-user-select:none;touch-action:manipulation;}
+.architecture-layer {outline:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.architecture-layer text {pointer-events:none;}
+.architecture-tab {cursor:pointer;outline-offset:-3px;}
+.architecture-tab:focus:not(:focus-visible) {outline:none;}
+.architecture-tab:focus-visible {outline:1px solid hsl(var(--brand));}
+.architecture-details {overflow-wrap:anywhere;}
+@media(max-width:380px){.architecture-details{min-height:270px;}}
