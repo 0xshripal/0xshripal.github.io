@@ -22,16 +22,16 @@
     <style>
       #intro{position:fixed;inset:0;z-index:120;display:grid;place-items:center;pointer-events:none;overflow:hidden;background:transparent;color:inherit}
       #intro .panels{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr)}
-      #intro .panels i{background:#fafafa;border-right:1px solid #dedede;transform:translateY(0)}
-      html[data-resolved-theme="dark"] #intro .panels i{background:#101116;border-color:#292b32}
+      #intro .panels i{background:linear-gradient(155deg,#eef1ff,#fafafa 65%);border-right:1px solid #d6dcf0;transform:translateY(0);will-change:transform}
+      html[data-resolved-theme="dark"] #intro .panels i{background:linear-gradient(155deg,#192139,#101116 65%);border-color:#303b52}
 
 
-      #intro.reveal .panels i{animation:intro-out .42s cubic-bezier(.76,0,.24,1) both}
+      #intro.reveal .panels i{animation:intro-out .72s cubic-bezier(.76,0,.24,1) both}
       #intro.reveal .panels i:nth-child(even){--direction:100%}
-      #intro.reveal .panels i:nth-child(2){animation-delay:15ms}
-      #intro.reveal .panels i:nth-child(3){animation-delay:30ms}
-      #intro.reveal .panels i:nth-child(4){animation-delay:45ms}
-      #intro.reveal .panels i:nth-child(5){animation-delay:60ms}
+      #intro.reveal .panels i:nth-child(2){animation-delay:45ms}
+      #intro.reveal .panels i:nth-child(3){animation-delay:90ms}
+      #intro.reveal .panels i:nth-child(4){animation-delay:135ms}
+      #intro.reveal .panels i:nth-child(5){animation-delay:180ms}
 
 
       @keyframes intro-out{to{transform:translateY(var(--direction,-100%))}}
@@ -120,7 +120,7 @@
           var intro = document.getElementById("intro");
           if (!intro) return;
           intro.classList.add("reveal");
-          setTimeout(function(){intro.remove();}, 520);
+          setTimeout(function(){intro.remove();}, 950);
         }, {once:true});
       })();
     </script>

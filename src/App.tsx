@@ -179,7 +179,7 @@ function FadeIn({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 function Hero() {
   return (
     <section id="top" className="relative min-h-[60vh] flex flex-col justify-center px-4 sm:px-6 pt-36 sm:pt-28 pb-6 sm:pb-12 overflow-hidden">
-      {/* Subtle gradient only */}
+      {/* Adaptive accent mesh and technical grid */}
       <div className="absolute inset-0 hero-gradient pointer-events-none" />
 
       <div className="max-w-6xl mx-auto w-full relative z-10">
@@ -187,6 +187,7 @@ function Hero() {
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Main Headline & Description */}
             <div className="lg:col-span-7">
+              <div className="brand-chip mb-5"><span className="h-1.5 w-1.5 rounded-full bg-current" /> Software / Systems / Automation</div>
               <motion.h1
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
@@ -194,7 +195,7 @@ function Hero() {
                 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.06] mb-4 sm:mb-6"
               >
                 Building reliable software &{" "}
-                <span className="font-serif italic font-normal text-muted-foreground">
+                <span className="font-serif italic font-normal brand-text">
                   scalable systems.
                 </span>
               </motion.h1>
@@ -260,9 +261,9 @@ function Hero() {
               <motion.div
                 key={i}
                 whileHover={{ y: -2 }}
-                className="p-3 sm:p-4 rounded-xl bg-card/60 border border-border hover:border-border transition-all text-center lg:text-left"
+                className="metric-card p-3 sm:p-4 rounded-xl bg-card/80 border border-border hover:border-border transition-all text-center lg:text-left"
               >
-                <div className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground mb-0.5">
+                <div className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight brand-text mb-0.5">
                   {stat.value}
                 </div>
                 <div className="text-[10px] sm:text-xs font-semibold text-foreground uppercase tracking-wider">{stat.label}</div>
