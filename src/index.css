@@ -388,3 +388,9 @@ a,button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .architecture-tab:focus-visible {outline:1px solid hsl(var(--brand));}
 .architecture-details {overflow-wrap:anywhere;}
 @media(max-width:380px){.architecture-details{min-height:270px;}}
+
+.board-signal { animation: board-signal 1.35s linear infinite; }
+.board-cell { animation: board-cell 2.2s ease-in-out infinite; }
+@keyframes board-signal {to {stroke-dashoffset:-40;}}
+@keyframes board-cell {0%,100%{fill-opacity:.19}50%{fill-opacity:.72}}
+@media(prefers-reduced-motion:reduce){.board-signal,.board-cell{animation:none}}
