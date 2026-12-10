@@ -1,8 +1,8 @@
 import { ArrowUpRight, Code2, Cpu, Layers3 } from "lucide-react";
 const disciplines=[{Icon:Cpu,title:"Systems programming",detail:"Operating systems · C / C++"},{Icon:Layers3,title:"Software internals",detail:"Architecture · Debugging"},{Icon:Code2,title:"Interface development",detail:"React · TypeScript · C#"}];
 export default function KernelShowcase(){
- return <aside className="systems-panel rounded-2xl border border-border bg-card text-left overflow-hidden">
- <div className="flex justify-between items-center gap-3 px-5 sm:px-6 py-4 border-b border-border"><span className="text-sm font-semibold tracking-tight">Engineering focus</span><span className="text-[10px] font-mono tracking-wider text-muted-foreground">01 / STUDY</span></div>
+ return <aside className="systems-panel min-w-0 rounded-2xl border border-border bg-card text-left overflow-hidden">
+ <div className="flex justify-between items-center gap-3 px-5 sm:px-6 py-4 border-b border-border"><span className="text-sm font-semibold tracking-tight">Engineering focus</span><span className="shrink-0 text-[10px] font-mono tracking-wider text-muted-foreground">01 / STUDY</span></div>
  <div className="px-5 sm:px-6 pt-5"><div className="text-[11px] uppercase tracking-widest brand-text font-mono">System architecture</div><h2 className="mt-2 text-2xl font-semibold tracking-tight">From interface to core.</h2></div>
  <div className="systems-diagram mx-5 sm:mx-6 mt-5 rounded-xl border border-border bg-muted/30 p-3">
  <svg viewBox="0 0 360 186" className="w-full h-auto text-foreground" role="img" aria-label="Conceptual software stack from applications through operating systems to hardware">

@@ -36,7 +36,7 @@ const NAME = "Shripal Singh";
 
 function useSmoothScroll() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
     const lenis = new Lenis({
       duration: 0.85,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -61,7 +61,8 @@ function useSmoothScroll() {
       const el = document.getElementById(id);
       if (!el) return;
       e.preventDefault();
-      lenis.scrollTo(el, { offset: -80, duration: 1.2 });
+      const navHeight = document.querySelector("nav")?.getBoundingClientRect().height ?? 80;
+      lenis.scrollTo(el, { offset: -(navHeight + 12), duration: 0.85 });
     };
     document.addEventListener("click", onAnchor);
 
@@ -100,15 +101,15 @@ function Nav() {
       initial={false}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, delay: 0.3 }}
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+      className={`portfolio-nav fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled ? "bg-card/90 backdrop-blur-xl border-b border-border/80 shadow-sm" : ""
       }`}
     >
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-y-2">
+      <div className="nav-inner max-w-7xl mx-auto px-3.5 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-y-2">
         <motion.a
           href="#top"
           whileHover={{ scale: 1.05 }}
-          className="flex items-center gap-2.5 sm:gap-3 group"
+          className="nav-brand flex items-center gap-2.5 sm:gap-3 group"
         >
           <div className="relative h-8 w-8 sm:h-10 sm:w-10 flex-shrink-0 flex items-center justify-center">
             <img
@@ -132,7 +133,7 @@ function Nav() {
           <span className="font-semibold text-sm sm:text-base text-foreground tracking-tight">Shripal Singh</span>
         </motion.a>
 
-        <div className="flex items-center gap-2 sm:gap-4 md:gap-6 max-sm:w-full max-sm:justify-between">
+        <div className="nav-links flex items-center gap-2 sm:gap-4 md:gap-6 max-sm:w-full max-sm:justify-between">
           <a href="#about" className="text-xs sm:text-sm md:text-base text-muted-foreground hover:text-foreground transition-colors">
             About
           </a>
@@ -178,7 +179,7 @@ function FadeIn({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 
 function Hero() {
   return (
-    <section id="top" className="relative min-h-[60vh] flex flex-col justify-center px-4 sm:px-6 pt-36 sm:pt-28 pb-6 sm:pb-12 overflow-hidden">
+    <section id="top" className="hero-section relative min-h-[60vh] flex flex-col justify-center px-4 sm:px-6 pt-36 sm:pt-28 pb-6 sm:pb-12 overflow-hidden">
       {/* Adaptive accent mesh and technical grid */}
       <div className="absolute inset-0 hero-gradient pointer-events-none" />
 
@@ -192,7 +193,7 @@ function Hero() {
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
-                className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.06] mb-4 sm:mb-6"
+                className="hero-title font-bold tracking-tight leading-[1.06] mb-4 sm:mb-6"
               >
                 Building reliable software &{" "}
                 <span className="font-serif italic font-normal brand-text">
@@ -315,7 +316,7 @@ function About() {
             <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">About Me</span>
           </div>
 
-          <div className="grid lg:grid-cols-12 gap-16 items-start">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
             <div className="lg:col-span-7">
               <motion.h3
                 initial={false}
@@ -388,7 +389,7 @@ function About() {
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.1 }}
                   whileHover={{ y: -4 }}
-                  className="editorial-card p-6 text-center cursor-default rounded-2xl flex flex-col justify-center"
+                  className="editorial-card p-3 sm:p-6 text-center cursor-default rounded-2xl flex flex-col justify-center"
                 >
                   <div className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-1">
                     {stat.value}
@@ -427,7 +428,7 @@ function Projects() {
           </p>
         </FadeIn>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-8">
           {projects.map((project, i) => (
             <motion.div
               key={i}
@@ -438,9 +439,9 @@ function Projects() {
               whileHover={{ y: -6 }}
               className="h-full"
             >
-              <div className="editorial-card p-8 h-full rounded-2xl flex flex-col justify-between group">
+              <div className="editorial-card p-4 sm:p-8 h-full rounded-2xl flex flex-col justify-between group">
                 <div>
-                  <div className="flex items-center justify-between gap-4 mb-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                     <div className="inline-flex items-center gap-2">
                       <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-medium">
                         {project.tag}
@@ -549,7 +550,7 @@ function Stack() {
           </p>
         </FadeIn>
 
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid md:grid-cols-2 gap-4 sm:gap-8">
           {categories.map((cat, ci) => (
             <FadeIn key={cat.title} delay={ci * 0.1}>
               <motion.div
@@ -569,10 +570,10 @@ function Stack() {
                       viewport={{ once: true }}
                       transition={{ duration: 0.4, delay: ci * 0.1 + i * 0.05 }}
                       whileHover={{ scale: 1.1, y: -2 }}
-                      className="inline-flex items-center gap-2 px-4 py-3 bg-card border border-border rounded-xl hover:border-ring hover:shadow-md transition-all cursor-default"
+                      className="inline-flex min-w-0 max-w-full items-center gap-2 px-3 sm:px-4 py-3 bg-card border border-border rounded-xl hover:border-ring hover:shadow-md transition-all cursor-default"
                     >
                       <tech.Icon className="text-xl" />
-                      <span className="font-medium">{tech.name}</span>
+                      <span className="font-medium break-words min-w-0">{tech.name}</span>
                     </motion.div>
                   ))}
                 </div>
@@ -595,7 +596,7 @@ function Contact() {
           <h2 className="text-sm uppercase tracking-widest text-muted-foreground mb-4">Contact</h2>
           <p className="text-4xl md:text-5xl font-bold mb-16 max-w-2xl">Connect with me</p>
         </FadeIn>
-        <div className="grid lg:grid-cols-2 gap-12">
+        <div className="grid lg:grid-cols-2 gap-5 lg:gap-12">
           <FadeIn delay={0.1}>
             <div className="editorial-card p-6 sm:p-8 rounded-2xl">
               <h3 className="text-xl font-bold mb-5">Get in Touch</h3>
@@ -644,7 +645,7 @@ function Home() {
   return (
     <>
 
-      <div className="min-h-screen bg-background relative">
+      <div className="portfolio-shell min-h-screen bg-background relative">
         <Nav />
         <Hero />
         <About />

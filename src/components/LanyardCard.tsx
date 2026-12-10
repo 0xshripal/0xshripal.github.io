@@ -45,7 +45,7 @@ export default function LanyardCard({ userId }: { userId: string }) {
 
   if (!data?.discord_user) {
     return (
-      <div className="editorial-card p-6">
+      <div className="editorial-card min-w-0 p-4 sm:p-6">
         <div className="flex items-center gap-3 text-muted-foreground text-sm">
           <SiDiscord size={16} />
           <span>{connected ? "Loading..." : "Connecting..."}</span>
@@ -69,8 +69,8 @@ export default function LanyardCard({ userId }: { userId: string }) {
   const spotify = data.spotify;
 
   return (
-    <div className="editorial-card p-6">
-      <div className="flex items-center gap-2 mb-4">
+    <div className="editorial-card min-w-0 p-4 sm:p-6">
+      <div className="flex flex-wrap items-center gap-2 mb-4">
         <SiDiscord size={14} className="text-muted-foreground" />
         <span className="text-xs text-muted-foreground">Discord Status</span>
         <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -105,7 +105,7 @@ export default function LanyardCard({ userId }: { userId: string }) {
             aria-label={statusLabel}
           />
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="text-sm font-medium truncate group-hover/profile:text-[#5865F2] transition-colors">{u.global_name || u.username}</div>
           <div className="text-xs text-muted-foreground truncate">@{u.username}</div>
         </div>
