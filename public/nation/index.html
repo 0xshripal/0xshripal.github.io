@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" data-pages>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://*.googleusercontent.com https://*.ggpht.com; connect-src 'self' http://127.0.0.1:3000; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172b23" />
+    <title>Nation · Android APK Downloader</title>
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="./favicon.ico?v=1.3" sizes="any" />
+    <link rel="stylesheet" href="./app.css?v=1.3" />
+    <script type="module" src="./app.js?v=1.3"></script>
+  </head>
+  <body>
+    <a class="skip" href="#downloader">Skip to downloader</a>
+    <header class="mast">
+      <nav class="wrap top flex items-center justify-between" aria-label="Main navigation">
+        <a class="brand inline-flex items-center gap-2" href="./">
+          <span class="mark" aria-hidden="true"></span>Nation
+        </a>
+        <div class="navlinks flex items-center gap-6">
+          <a href="#downloader">Downloader</a
+          ><a href="#guide">Guide <span aria-hidden="true">↗</span></a>
+        </div>
+      </nav>
+      <div class="wrap hero">
+        <div class="hero-copy">
+          <h1>Android APK<br /><em>downloader.</em></h1>
+          <p>Choose a Google Play app and device. Your local Nation server prepares the download.</p>
+        </div>
+        <div class="art" aria-hidden="true">
+          <div class="art-grid"></div>
+          <div class="assembly">
+            <i class="layer back"></i><i class="layer middle"></i
+            ><i class="layer front"><b class="chip">APK</b></i>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="wrap content" id="downloader">
+      <div class="workspace">
+        <section class="card form-card" aria-labelledby="form-title">
+          <h2 id="form-title">Configure download</h2>
+          <div id="connection" hidden>
+            <div class="connection-line">
+              <span id="connection-state" role="status">Local server required</span>
+              <button type="button" id="connect">Check connection</button>
+            </div>
+            <details id="setup">
+              <summary>How to connect this computer</summary>
+              <p>
+                Downloads run on your computer. Use the same device for this page and the Nation server.
+              </p>
+              <p>
+                <a href="./Nation-v1.3.0.zip" download>Download Nation for desktop</a> and extract it. To
+                upgrade, merge the files into your existing project folder.
+              </p>
+              <p>
+                Open a terminal inside <code>variant-studio</code>. On Windows, run
+                <code>npm.cmd run pages</code> and keep the terminal open. For a fresh install, follow
+                the setup steps in the included README first.
+              </p>
+              <p>
+                Click <strong>Check connection</strong>. If the browser blocks local access, use
+                <a href="http://127.0.0.1:3000/" target="_blank" rel="noopener noreferrer"
+                  >Nation on this computer</a
+                >.
+              </p>
+            </details>
+          </div>
+          <form id="form">
+            <label for="query">Google Play app</label>
+            <div class="searchbox">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input
+                id="query"
+                name="query"
+                type="text"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                required
+                maxlength="1200"
+                placeholder="Play Store link, package ID or app name"
+              />
+            </div>
+            <p class="help">
+              Try <button class="example" id="example" type="button">com.poshantracker</button>
+              <a id="store-link" target="_blank" rel="noopener noreferrer" hidden
+                >View on Google Play ↗</a
+              >
+            </p>
+            <div id="choices" hidden>
+              <h3>Choose an app</h3>
+              <ul id="matches"></ul>
+            </div>
+            <fieldset id="filters">
+              <legend>Android device configuration</legend>
+              <div class="filter-grid">
+                <label>Device profile<select id="device"></select></label>
+                <label>CPU architecture<select id="arch"></select></label>
+                <label>Android version<select id="sdk"></select></label>
+                <label>Screen DPI<select id="dpi"></select></label>
+              </div>
+            </fieldset>
+            <div class="output-choice">
+              <label for="output-format"
+                >Download format
+                <select
+                  id="output-format"
+                  name="format"
+                  aria-describedby="format-hint"
+                  disabled
+                ></select>
+              </label>
+              <p id="format-hint" class="help" aria-live="polite"></p>
+              <button
+                id="generate"
+                class="primary inline-flex items-center justify-center gap-3"
+                disabled
+              >
+                <span id="spin" class="spin" hidden></span
+                ><span id="generate-label">Generate Download Link</span
+                ><span class="down" id="down-arrow" aria-hidden="true">↓</span>
+              </button>
+            </div>
+            <p id="status" role="status" aria-live="polite" class="status" hidden></p>
+            <div id="alternatives" role="group" aria-label="Retry with another format" hidden></div>
+            <div id="transfer" hidden>
+              <progress id="progress" aria-label="Google Play download progress"></progress>
+              <span id="amount"></span>
+            </div>
+          </form>
+          <noscript>Enable JavaScript to search Google Play and prepare a download.</noscript>
+        </section>
+        <aside class="card summary" aria-labelledby="summary-title">
+          <div class="preview-head">
+            <span class="phone" aria-hidden="true"></span>
+            <h2 id="summary-title">Device profile</h2>
+          </div>
+          <h3 id="summary-model">Android</h3>
+          <dl>
+            <div>
+              <dt>Architecture</dt>
+              <dd id="summary-arch">arm64-v8a</dd>
+            </div>
+            <div>
+              <dt>Android</dt>
+              <dd id="summary-os">15 · API 35</dd>
+            </div>
+            <div>
+              <dt>Density</dt>
+              <dd id="summary-dpi">420 dpi · Auto</dd>
+            </div>
+            <div>
+              <dt>Download format</dt>
+              <dd id="summary-format">Auto</dd>
+            </div>
+          </dl>
+          <p id="density-note">Auto uses the selected device’s screen density.</p>
+        </aside>
+      </div>
+      <section class="card result" id="result" aria-labelledby="result-title" hidden>
+        <div class="result-top flex items-center gap-4">
+          <span class="app-fallback" aria-hidden="true">APK</span
+          ><img id="icon" alt="" width="60" height="60" hidden />
+          <div>
+            <h2 id="result-title"></h2>
+            <p id="developer"></p>
+            <code id="result-id"></code>
+          </div>
+        </div>
+        <div id="ready" hidden>
+          <dl class="facts">
+            <div>
+              <dt>Version</dt>
+              <dd id="version"></dd>
+            </div>
+            <div>
+              <dt>File size</dt>
+              <dd id="size"></dd>
+            </div>
+            <div>
+              <dt>Format</dt>
+              <dd id="format"></dd>
+            </div>
+          </dl>
+          <p id="parts"></p>
+          <a id="download" class="primary inline-flex items-center justify-center gap-3" download
+            ><span id="download-label">Direct Download</span> <span aria-hidden="true">↓</span></a
+          >
+          <p id="expires" class="help"></p>
+        </div>
+      </section>
+      <section id="guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">Download guide</h2>
+        <details>
+          <summary>Which device settings should I choose?</summary>
+          <p>
+            Start with the closest device profile, then match your device’s CPU architecture and Android
+            version. Auto uses the profile’s screen density. Google Play decides which release fits those
+            settings.
+          </p>
+        </details>
+        <details>
+          <summary>Which download format should I use?</summary>
+          <p>
+            Choose Auto if you’re unsure. APK gives you a standalone installer when available. APKS packs
+            the base and its splits for a split APK installer. XAPK adds an install manifest and includes
+            any OBB expansion files. Use a compatible XAPK installer. ZIP keeps all original files for
+            manual extraction.
+          </p>
+          <p>
+            If your choice would leave out part of the app, choose one of the suggested formats to try
+            again. Your browser remembers the format you choose.
+          </p>
+        </details>
+        <details>
+          <summary>Why is there no link for my configuration?</summary>
+          <p>
+            Google Play may limit availability by device, Android version, account or region. A nodpi
+            request succeeds only when the delivery has no identified density-specific split. The app
+            displays a link after the server has received the complete file set.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap flex flex-wrap items-center justify-between gap-3">
+        <span>Nation</span><a href="#downloader">Back to downloader ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>
