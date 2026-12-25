@@ -1,24 +1,34 @@
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-import path from "path";
+import App from "./src/App";
+import { profileSnapshot } from "./src/profileSnapshot";
 
+const base = process.env.PAGES_BASE || "/";
+
+// Use the same React markup in development and on Pages, with no client hydration.
 export default defineConfig({
-  base: process.env.PAGES_BASE || "/",
-  plugins: [
-    react(),
-    tailwindcss(),
-  ],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
+  base,
+  plugins: [{
+    name: "portfolio-html",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        return html
+          .replace("%BASE_URL%avatar.png", () => base + profileSnapshot.avatar)
+          .replace("<!-- PORTFOLIO -->", () => renderToStaticMarkup(createElement(App, { base })));
+      },
     },
-    dedupe: ["react", "react-dom"],
-  },
-  build: {
-    outDir: "dist",
-    emptyOutDir: true,
-    cssMinify: true,
-    rollupOptions: { output: { inlineDynamicImports: true } },
-  },
+    generateBundle() {
+      for (const pkg of ["@fontsource-variable/inter", "@fontsource/instrument-serif"]) {
+        this.emitFile({
+          type: "asset",
+          fileName: "licenses/" + pkg.split("/")[1] + ".txt",
+          source: readFileSync("node_modules/" + pkg + "/LICENSE"),
+        });
+      }
+    },
+  }],
+  build: { modulePreload: false },
 });

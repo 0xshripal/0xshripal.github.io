@@ -1,27 +1,69 @@
-import { Component, useEffect, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "./App";
-import "./index.css";
+import { observePresence } from "./hooks/useLanyard";
 
-class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() { document.getElementById("intro")?.remove(); }
-  render() {
-    if (this.state.failed) return <main className="min-h-screen grid place-items-center p-6 bg-background text-foreground"><div className="text-center"><h1 className="text-2xl font-semibold mb-3">Shripal Singh</h1><p className="mb-4 text-muted-foreground">The portfolio could not load. Please try again.</p><button className="rounded-lg bg-primary text-primary-foreground px-5 py-2" onClick={() => location.reload()}>Reload website</button></div></main>;
-    return this.props.children;
-  }
-}
-function ReadyApp() {
-  useEffect(() => {
-    window.dispatchEvent(new Event("portfolio:ready"));
-    const url = new URL(window.location.href);
-    if (url.searchParams.has("retry")) {
-      url.searchParams.delete("retry");
-      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+function setupThemes() {
+  const control = document.querySelector<HTMLDetailsElement>(".theme")!;
+  const options = control.querySelectorAll("button");
+  const toggle = control.querySelector("summary")!;
+  const root = document.documentElement;
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const sync = () => {
+    const mode = root.dataset.theme || "system";
+    const dark = mode === "dark" || (mode === "system" && system.matches);
+    document.querySelector('meta[name="theme-color"]')!.setAttribute("content", dark ? "#13161b" : "#fbfaf9");
+    options.forEach(option => option.setAttribute("aria-pressed", String(option.value === mode)));
+  };
+  sync();
+  if (system.addEventListener) system.addEventListener("change", sync);
+  options.forEach(option => option.addEventListener("click", () => {
+    root.dataset.theme = option.value;
+    try { localStorage.setItem("theme-preference", option.value); } catch {}
+    sync();
+    control.open = false;
+    toggle.focus({ preventScroll: true });
+  }));
+  const dismiss = (event: Event) => {
+    if (control.open && !control.contains(event.target as Node)) control.open = false;
+  };
+  document.addEventListener("click", dismiss);
+  document.addEventListener("focusin", dismiss);
+  control.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      control.open = false;
+      toggle.focus();
     }
-  }, []);
-  return <App />;
+  });
+  control.hidden = false;
 }
-const root = document.getElementById("root");
-if (root) createRoot(root).render(<ErrorBoundary><ReadyApp /></ErrorBoundary>);
+
+function setupEmail() {
+  const button = document.querySelector<HTMLButtonElement>("#copy")!;
+  const link = document.querySelector<HTMLAnchorElement>(".email a")!;
+  const feedback = document.querySelector("#confirmation")!;
+  if (!navigator.clipboard?.writeText) return;
+  button.hidden = false;
+  let reset: number;
+  button.addEventListener("click", async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(link.textContent!.trim());
+      feedback.textContent = "Email address copied";
+      button.classList.add("copied");
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      feedback.textContent = "Select and copy the email address manually.";
+    }
+    reset = window.setTimeout(() => {
+      feedback.textContent = "";
+      button.classList.remove("copied");
+    }, 1800);
+  });
+}
+
+document.querySelector("#year")!.textContent = String(new Date().getFullYear());
+setupThemes();
+setupEmail();
+observePresence();
