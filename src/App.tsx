@@ -3,7 +3,7 @@ import {
   ArrowDown, ArrowUp, ArrowUpRight, Check, CodeXml, Copy, Database,
   FlaskConical, Globe2, Mail, MapPin, Terminal, Wrench,
 } from "lucide-react";
-import { SiGithub, SiInstagram } from "react-icons/si";
+import { SiGithub, SiInstagram, SiDiscord } from "react-icons/si";
 import ThemeToggle from "./components/ThemeToggle";
 import LanyardCard from "./components/LanyardCard";
 import { profileSnapshot } from "./profileSnapshot";
@@ -119,7 +119,27 @@ function Contact({ base }: { base: string }) {
           <a href="https://www.instagram.com/0x_shripal/"><SiInstagram size={16} />Instagram</a>
         </div>
       </div>
-      <LanyardCard base={base} />
+      <div style={{ display: "grid", gap: "1rem", minWidth: 0 }}>
+        <LanyardCard base={base} />
+        <article className="discord-card" style={{ background: "linear-gradient(135deg, color-mix(in srgb, #e1306c 9%, var(--paper)), var(--paper) 80%)" }}>
+          <header><span className="discord-label"><SiInstagram size={19} style={{ color: "#e1306c" }} />Instagram</span></header>
+          <a href="https://www.instagram.com/0x_shripal/" target="_blank" rel="noopener noreferrer" style={{ display: "flex", gap: "1rem", padding: "1.25rem 0" }}>
+            <img className="avatar" src={base + profileSnapshot.avatar} alt="" width="56" height="56" style={{ border: "2px solid #e1306c", padding: "2px" }} />
+            <span className="identity"><strong>Shripal Singh</strong><span className="summary">@0x_shripal</span></span>
+            <ArrowUpRight size={18} style={{ marginLeft: "auto" }} />
+          </a>
+          <a className="discord-id" href="https://www.instagram.com/0x_shripal/" target="_blank" rel="noopener noreferrer">View profile <ArrowUpRight size={15} style={{ marginLeft: "auto" }} /></a>
+        </article>
+        <article className="discord-card">
+          <header><span className="discord-label"><SiDiscord size={19} />Discord Server</span><span className="summary">Community</span></header>
+          <a href="https://discord.gg/NusKxP8PVu" target="_blank" rel="noopener noreferrer" style={{ display: "flex", gap: "1rem", padding: "1.25rem 0" }}>
+            <span className="mark" style={{ background: "#5865f2", color: "#fff", flexShrink: 0 }}><SiDiscord size={28} /></span>
+            <span className="identity"><strong>My Discord Server</strong><span className="summary">Connect with the community</span></span>
+            <ArrowUpRight size={18} style={{ marginLeft: "auto" }} />
+          </a>
+          <a className="discord-id" href="https://discord.gg/NusKxP8PVu" target="_blank" rel="noopener noreferrer">Join server <ArrowUpRight size={15} style={{ marginLeft: "auto" }} /></a>
+        </article>
+      </div>
     </section>
   );
 }
