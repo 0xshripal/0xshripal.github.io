@@ -361,3 +361,12 @@ footer a { font-size: inherit; }
   .discord-id { gap: .35rem; }
   .discord-id code { font-size: .76rem; }
 }
+
+/* Editorial hero signature */
+.intro h1 { font-weight: 750; letter-spacing: -.085em; line-height: 1.02; }
+.intro h1 em { display: inline-block; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.055em; color: var(--blue); background: linear-gradient(120deg, var(--ink), var(--blue) 75%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; padding-inline: .03em .12em; }
+.intro .eyebrow { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; letter-spacing: .13em; text-transform: uppercase; }
+@media (prefers-reduced-motion: no-preference) {
+  .intro h1 { animation: hero-signature-in .65s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes hero-signature-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+}
