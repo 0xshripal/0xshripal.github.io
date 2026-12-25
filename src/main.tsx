@@ -35,26 +35,26 @@ function setupThemes() {
   control.hidden = false;
 }
 
-function setupEmail() {
-  const button = document.querySelector<HTMLButtonElement>("#copy")!;
-  const link = document.querySelector<HTMLAnchorElement>(".email a")!;
-  const feedback = document.querySelector("#confirmation")!;
+function setupCopy(trigger: string, source: string, status: string, label: string) {
+  const button = document.querySelector<HTMLButtonElement>(trigger)!;
+  const content = document.querySelector(source)!;
+  const feedback = document.querySelector(status)!;
   if (!navigator.clipboard?.writeText) return;
   button.hidden = false;
   let reset: number;
   button.addEventListener("click", async () => {
     clearTimeout(reset);
     try {
-      await navigator.clipboard.writeText(link.textContent!.trim());
-      feedback.textContent = "Email address copied";
+      await navigator.clipboard.writeText(content.textContent!.trim());
+      feedback.textContent = label + " copied";
       button.classList.add("copied");
     } catch {
       const range = document.createRange();
-      range.selectNodeContents(link);
+      range.selectNodeContents(content);
       const selection = window.getSelection();
       selection?.removeAllRanges();
       selection?.addRange(range);
-      feedback.textContent = "Select and copy the email address manually.";
+      feedback.textContent = "Select and copy the " + label + " manually.";
     }
     reset = window.setTimeout(() => {
       feedback.textContent = "";
@@ -65,5 +65,6 @@ function setupEmail() {
 
 document.querySelector("#year")!.textContent = String(new Date().getFullYear());
 setupThemes();
-setupEmail();
+setupCopy("#copy", ".email a", "#confirmation", "Email address");
+setupCopy("#copy-id", "#discord-number", "#id-confirmation", "Discord user ID");
 observePresence();

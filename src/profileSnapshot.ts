@@ -1,2 +1,9 @@
-// Replaced during production build when Discord profile assets are available.
-export const profileSnapshot: { avatar: string; decoration: string | null; avatarHash: string | null; decorationAsset: string | null } = { avatar: "avatar.png", decoration: null, avatarHash: null, decorationAsset: null };
+// Replaced at build time with the public Discord profile. Never cache presence.
+export const profileSnapshot = {
+  displayName: "Reflex",
+  username: "nationcheat",
+  avatar: "avatar.png",
+  decoration: null as string | null,
+  avatarHash: null as string | null,
+  decorationAsset: null as string | null,
+};

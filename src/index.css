@@ -222,27 +222,74 @@ strong { display: block; font-size: 1.16rem; letter-spacing: -.032em; font-weigh
 dt { align-self: start; font-weight: 550; }
 dt svg { color: var(--blue); }
 dd { display: flex; flex-wrap: wrap; color: var(--quiet); gap: .25rem 1.2rem; }
+/* Keep the Discord identity visible independently of the live connection. */
+.contact {
+  display: grid;
+  grid-template-columns: 1fr minmax(21rem, 42%);
+  align-items: center;
+  gap: 2rem;
+}
+.contact h2 { margin-bottom: 1rem; }
 .email, .social { display: flex; align-items: center; flex-wrap: wrap; }
 .email a { min-height: 44px; font-weight: 500; font-size: clamp(1.05rem, 1.6vw, 1.35rem); letter-spacing: -.035em; }
 .email a svg { color: var(--blue); }
-#copy { width: 44px; height: 44px; color: var(--quiet); justify-content: center; }
-#copy.copied .lucide-copy, #copy:not(.copied) .lucide-check { display: none; }
-#copy.copied { color: var(--blue); }
+.copy-button { width: 44px; height: 44px; color: var(--quiet); justify-content: center; }
+.copy-button.copied .lucide-copy, .copy-button:not(.copied) .lucide-check { display: none; }
+.copy-button.copied { color: var(--blue); }
 .social { gap: .25rem 1.75rem; margin-top: .6rem; }
-#presence, #activity { color: var(--quiet); font-size: .8rem; font-weight: 400; }
-#activity { overflow-wrap: anywhere; margin-top: .5rem; }
-#presence:empty { display: none; }
-#presence:not(:empty)::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, currentColor); margin-right: .35rem; }
-#presence[data-value=online] { --dot: #21ac7d; }
-#presence[data-value=dnd] { --dot: #e15c58; }
-#presence[data-value=idle] { --dot: #ebac49; }
+.discord-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  padding: 1.05rem 1.4rem .35rem;
+  background: var(--paper);
+  background: linear-gradient(130deg, color-mix(in srgb, var(--wash) 52%, var(--paper)), var(--paper) 80%);
+}
+.discord-card header, .discord-id, .discord-label, #presence {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.discord-card header { justify-content: space-between; flex-wrap: wrap; }
+.discord-label { font-size: .9rem; font-weight: 600; }
+.discord-label svg { color: #5865f2; }
+#presence { font-size: .81rem; color: var(--quiet); font-weight: 500; }
+#presence::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--dot, currentColor);
+  background: var(--dot, transparent);
+}
+#presence[data-value=online] { --dot: #23a56b; }
+#presence[data-value=dnd] { --dot: #ed5555; }
+#presence[data-value=idle] { --dot: #eda827; }
+#presence[data-value=offline] { --dot: #8a94a3; }
+#discord { display: flex; padding: 1.25rem 0; gap: 1.1rem; }
+#discord .portrait { width: 56px; height: 56px; flex: none; }
+#discord .frame { inset: -7px; width: 70px; height: 70px; }
+.identity { min-width: 0; overflow-wrap: anywhere; }
+.identity strong { font-size: 1.24rem; line-height: 1.35; }
+#discord-handle, #discord > svg, #activity, .discord-id { color: var(--quiet); }
+#discord-handle { font-size: .9rem; }
+#discord > svg { margin-left: auto; }
+#activity { font-size: .85rem; overflow-wrap: anywhere; padding-bottom: .95rem; }
+.discord-id { border-top: 1px solid var(--line); min-height: 48px; font-size: .8rem; }
+.discord-id code {
+  color: var(--ink);
+  font: .82rem/1.5 ui-monospace, Consolas, monospace;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+#copy-id { margin-left: auto; margin-right: -.7rem; flex-shrink: 0; }
 footer { border-top: 1px solid var(--line); font-size: .82rem; padding-block: 1.4rem calc(1.4rem + env(safe-area-inset-bottom)); }
 footer a { font-size: inherit; }
 .location { margin-right: auto; gap: .25rem; }
 
 @media (hover: hover) {
   nav a:hover, .secondary:hover, .github:hover, .project:hover strong,
-  .project:hover .out, .social a:hover, .email a:hover, #copy:hover, footer a:hover { color: var(--blue); }
+  .project:hover .out, .social a:hover, .email a:hover, .copy-button:hover, #discord:hover strong, #discord:hover > svg, footer a:hover { color: var(--blue); }
   .theme button:hover, summary:hover { background: var(--wash); }
   .primary:hover { background: var(--blue); }
 }
@@ -281,7 +328,8 @@ footer a { font-size: inherit; }
   .out { margin: .2rem 0 0; }
   .mark { width: 2.7rem; height: 2.7rem; border-radius: .8rem; }
   .mark svg { width: 21px; }
-  .split { grid-template-columns: 1fr; }
+  .split, .contact { grid-template-columns: minmax(0, 1fr); }
+  .contact { gap: 1.3rem; }
   .block { padding-block: 2.4rem; }
   .section-head { margin-bottom: .5rem; }
   .toolset:first-child { padding-top: 0; }
@@ -298,8 +346,7 @@ footer a { font-size: inherit; }
   .toolset { grid-template-columns: 1fr; }
   dd { gap: .2rem 1rem; }
   .social { gap: 0 1rem; }
-  #presence { font-size: 0; }
-  #presence:not(:empty)::before { margin: 0; }
+  .discord-card { padding-inline: 1.05rem; }
 }
 @media (max-width: 370px) {
   :root { --gutter: 1rem; }
@@ -311,4 +358,6 @@ footer a { font-size: inherit; }
   .mark { width: 2.25rem; height: 2.25rem; }
   .summary { font-size: .84rem; }
   .social { gap: 0 .8rem; }
+  .discord-id { gap: .35rem; }
+  .discord-id code { font-size: .76rem; }
 }

@@ -10,7 +10,7 @@ try {
   const res = await fetchTimed("https://api.lanyard.rest/v1/users/" + id);
   if (!res.ok) throw new Error("Presence unavailable");
   const user = (await res.json()).data?.discord_user;
-  if (user?.id !== id || !user.avatar || !/^[a-zA-Z0-9_]+$/.test(user.avatar)) throw new Error("No avatar");
+  if (user?.id !== id || !user.username || !user.avatar || !/^[a-zA-Z0-9_]+$/.test(user.avatar)) throw new Error("No avatar");
   const ext = "png";
   const avatar = "discord-avatar." + ext;
   await download("https://cdn.discordapp.com/avatars/" + id + "/" + user.avatar + "." + ext + "?size=128", avatar);
@@ -22,7 +22,7 @@ try {
       decoration = "discord-decoration.png"; decorationAsset = asset;
     } catch (e) { console.warn("Decoration unavailable:", e.message); }
   }
-  const snapshot = { avatar, decoration, avatarHash: user.avatar, decorationAsset };
-  await writeFile("src/profileSnapshot.ts", "export const profileSnapshot: { avatar: string; decoration: string | null; avatarHash: string | null; decorationAsset: string | null } = " + JSON.stringify(snapshot) + ";\n");
+  const snapshot = { displayName: user.global_name || user.username, username: user.username, avatar, decoration, avatarHash: user.avatar, decorationAsset };
+  await writeFile("src/profileSnapshot.ts", "export const profileSnapshot = " + JSON.stringify(snapshot) + ";\n");
   console.log("Local Discord profile snapshot ready.");
 } catch (e) { console.warn("Using bundled fallback profile:", e.message); }

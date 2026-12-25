@@ -102,14 +102,14 @@ function Stack() {
   );
 }
 
-function Contact() {
+function Contact({ base }: { base: string }) {
   return (
-    <section className="wrap block split" id="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">Get in touch</h2>
+    <section className="wrap block contact" id="contact" aria-labelledby="contact-title">
       <div>
+        <h2 id="contact-title">Get in touch</h2>
         <div className="email">
           <a href={"mailto:" + email}><Mail size={19} />{email}</a>
-          <button type="button" id="copy" hidden aria-label="Copy email address" title="Copy email address">
+          <button type="button" className="copy-button" id="copy" hidden aria-label="Copy email address" title="Copy email address">
             <Copy size={17} /><Check size={17} />
           </button>
           <span className="sr-only" role="status" id="confirmation" />
@@ -117,10 +117,9 @@ function Contact() {
         <div className="social">
           <a href={github}><SiGithub size={16} />GitHub</a>
           <a href="https://www.instagram.com/0x_shripal/"><SiInstagram size={16} />Instagram</a>
-          <LanyardCard />
         </div>
-        <p id="activity" hidden />
       </div>
+      <LanyardCard base={base} />
     </section>
   );
 }
@@ -134,7 +133,7 @@ export default function App({ base }: { base: string }) {
         <Hero />
         <Projects base={base} />
         <Stack />
-        <Contact />
+        <Contact base={base} />
       </main>
       <footer className="wrap">
         <span>© <span id="year">{new Date().getFullYear()}</span> Shripal Singh</span>
