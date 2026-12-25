@@ -370,3 +370,17 @@ footer a { font-size: inherit; }
   .intro h1 { animation: hero-signature-in .65s cubic-bezier(.2,.7,.2,1) both; }
   @keyframes hero-signature-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 }
+
+/* Social palette and signature */
+.contact { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.contact-card { background: linear-gradient(135deg,color-mix(in srgb,#14b8a6 13%,var(--paper)),color-mix(in srgb,#3b82f6 7%,var(--paper)) 65%,var(--paper)); }
+.contact article[aria-label="Discord profile"] { background: linear-gradient(135deg,color-mix(in srgb,#5865f2 17%,var(--paper)),color-mix(in srgb,#818cf8 7%,var(--paper)) 65%,var(--paper)); }
+.instagram-card { background: linear-gradient(135deg,color-mix(in srgb,#833ab4 12%,var(--paper)),color-mix(in srgb,#e1306c 10%,var(--paper)) 55%,color-mix(in srgb,#fcb045 8%,var(--paper))); }
+.server-card { background: linear-gradient(135deg,color-mix(in srgb,#5865f2 15%,var(--paper)),color-mix(in srgb,#8b5cf6 10%,var(--paper)) 65%,var(--paper)); }
+.intro h1 { font-size: clamp(5rem,12vw,9rem); letter-spacing: -.075em; }
+.intro h1 em { font-size: 1.04em; }
+.hero-period { color: var(--blue); }
+.intro .bio { max-width: min(33rem,48vw); }
+#stack .toolset { font-size: 1.05rem; padding-block: 1.35rem; }
+#stack h2 { font-size: clamp(1.8rem,3vw,2.35rem); }
+@media(max-width:760px) { .contact { grid-template-columns: minmax(0,1fr); } .intro h1 { font-size: clamp(4.3rem,17vw,7rem); } .intro .bio { max-width: 33rem; } #stack .toolset { font-size: 1rem; } }
