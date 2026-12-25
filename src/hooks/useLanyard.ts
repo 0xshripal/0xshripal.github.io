@@ -11,7 +11,7 @@ type Presence = {
     avatar_decoration_data?: { asset: string } | null;
   };
   spotify?: { song: string; artist: string };
-  activities?: { type: number; name: string; details?: string }[];
+  activities?: { type: number; name: string; details?: string; state?: string }[];
 };
 
 // Keep the masthead and the full-size profile in sync, retaining the build
@@ -101,7 +101,25 @@ export function observePresence() {
       track && "Listening to " + track.song + " by " + track.artist,
       app && [app.name, app.details].filter(Boolean).join(" · "),
     ].filter(Boolean);
-    activity.textContent = details.join(" / ");
+    activity.replaceChildren();
+    const addActivity = (text: string, platform: string) => {
+      if (activity.childNodes.length) activity.append(document.createTextNode(" / "));
+      const brand = platform.toLowerCase();
+      const key = brand.includes("spotify") ? "spotify" : brand.includes("youtube") ? "youtube" : brand.includes("apple music") ? "applemusic" : "";
+      if (key) {
+        const logo = document.createElement("img");
+        logo.src = "https://cdn.simpleicons.org/" + key + "/" + (key === "spotify" ? "1DB954" : key === "youtube" ? "FF0000" : "FA243C");
+        logo.alt = platform;
+        logo.width = 16;
+        logo.height = 16;
+        logo.style.cssText = "display:inline-block;vertical-align:-3px;margin-right:6px";
+        logo.onerror = () => logo.remove();
+        activity.append(logo);
+      }
+      activity.append(document.createTextNode(text));
+    };
+    if (track) addActivity("Listening to " + track.song + " by " + track.artist, "Spotify");
+    if (app) addActivity(app.type === 2 ? "Listening to " + ([app.details, app.state].filter(Boolean).join(" · ") || app.name) : [app.name, app.details].filter(Boolean).join(" · "), app.name);
     activity.hidden = !details.length || !status.dataset.value || state === "offline";
   }
 
