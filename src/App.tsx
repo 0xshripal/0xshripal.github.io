@@ -46,8 +46,8 @@ function Hero() {
       <div className="landscape" aria-hidden="true" />
       <div className="wrap">
         <p className="eyebrow">Hi, I’m</p>
-        <h1 id="name">Shripal <em>Singh.</em></h1>
-        <p className="bio">I’m a student and developer from India. I build automation tools, experiment with game mods, and explore how software works.</p>
+        <h1 id="name"><em>Shripal</em><span className="hero-period">.</span></h1>
+        <p className="bio">I’m a student and developer from India, curious about what happens beneath the surface of software. I build automation tools, explore game internals, and turn experiments into practical projects with C#, C++, Python and modern web technologies.</p>
         <div className="actions">
           <a className="primary" href="#projects">View projects <ArrowDown size={17} /></a>
           <a className="secondary" href="#contact">Get in touch <ArrowUpRight size={17} /></a>
@@ -104,8 +104,8 @@ function Stack() {
 
 function Contact({ base }: { base: string }) {
   return (
-    <section className="wrap block contact" style={{ alignItems: "stretch", gap: "1rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 21rem), 1fr))" }} id="contact" aria-labelledby="contact-title">
-      <div className="discord-card" style={{ display: "flex", flexDirection: "column", justifyContent: "center", paddingBlock: "1.25rem" }}>
+    <section className="wrap block contact" style={{ alignItems: "stretch", gap: "1rem",  }} id="contact" aria-labelledby="contact-title">
+      <div className="discord-card contact-card" style={{ display: "flex", flexDirection: "column", justifyContent: "center", paddingBlock: "1.25rem" }}>
         <h2 id="contact-title">Get in touch</h2>
         <div className="email">
           <a href={"mailto:" + email}><Mail size={19} />{email}</a>
@@ -120,16 +120,16 @@ function Contact({ base }: { base: string }) {
         </div>
       </div>
       <LanyardCard base={base} />
-        <article className="discord-card" style={{ background: "linear-gradient(135deg, color-mix(in srgb, #e1306c 9%, var(--paper)), var(--paper) 80%)" }}>
+        <article className="discord-card instagram-card">
           <header><span className="discord-label"><SiInstagram size={19} style={{ color: "#e1306c" }} />Instagram</span></header>
           <a href="https://www.instagram.com/0x_shripal/" target="_blank" rel="noopener noreferrer" style={{ display: "flex", gap: "1rem", padding: "1.25rem 0" }}>
-            <span className="mark" style={{ background: "linear-gradient(135deg, #833ab4, #e1306c, #fcb045)", color: "#fff", flexShrink: 0 }}><SiInstagram size={28} /></span>
+            <span className="mark" style={{ background: "linear-gradient(135deg, #833ab4, #e1306c, #fcb045)", color: "#fff", flexShrink: 0 }}><SiInstagram size={28} /><img id="instagram-avatar" hidden alt="" width="53" height="53" style={{ borderRadius: "inherit", objectFit: "cover" }} /></span>
             <span className="identity"><strong>Shripal Singh</strong><span className="summary">@0x_shripal</span></span>
             <ArrowUpRight size={18} style={{ marginLeft: "auto" }} />
           </a>
           <a className="discord-id" href="https://www.instagram.com/0x_shripal/" target="_blank" rel="noopener noreferrer">View profile <ArrowUpRight size={15} style={{ marginLeft: "auto" }} /></a>
         </article>
-        <article className="discord-card">
+        <article className="discord-card server-card">
           <header><span className="discord-label"><SiDiscord size={19} />Discord Server</span><span className="summary">Community</span></header>
           <a href="https://discord.gg/NusKxP8PVu" target="_blank" rel="noopener noreferrer" style={{ display: "flex", gap: "1rem", padding: "1.25rem 0" }}>
             <span className="mark" style={{ background: "#5865f2", color: "#fff", flexShrink: 0, overflow: "hidden" }}><SiDiscord size={28} /><img id="server-avatar" hidden alt="" width="53" height="53" style={{ borderRadius: "inherit", objectFit: "cover" }} /></span>
