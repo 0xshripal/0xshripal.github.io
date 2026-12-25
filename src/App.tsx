@@ -104,8 +104,8 @@ function Stack() {
 
 function Contact({ base }: { base: string }) {
   return (
-    <section className="wrap block contact" id="contact" aria-labelledby="contact-title">
-      <div>
+    <section className="wrap block contact" style={{ alignItems: "stretch", gap: "1rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 21rem), 1fr))" }} id="contact" aria-labelledby="contact-title">
+      <div className="discord-card" style={{ display: "flex", flexDirection: "column", justifyContent: "center", paddingBlock: "1.25rem" }}>
         <h2 id="contact-title">Get in touch</h2>
         <div className="email">
           <a href={"mailto:" + email}><Mail size={19} />{email}</a>
@@ -119,12 +119,11 @@ function Contact({ base }: { base: string }) {
           <a href="https://www.instagram.com/0x_shripal/"><SiInstagram size={16} />Instagram</a>
         </div>
       </div>
-      <div style={{ display: "grid", gap: "1rem", minWidth: 0 }}>
-        <LanyardCard base={base} />
+      <LanyardCard base={base} />
         <article className="discord-card" style={{ background: "linear-gradient(135deg, color-mix(in srgb, #e1306c 9%, var(--paper)), var(--paper) 80%)" }}>
           <header><span className="discord-label"><SiInstagram size={19} style={{ color: "#e1306c" }} />Instagram</span></header>
           <a href="https://www.instagram.com/0x_shripal/" target="_blank" rel="noopener noreferrer" style={{ display: "flex", gap: "1rem", padding: "1.25rem 0" }}>
-            <img className="avatar" src={base + profileSnapshot.avatar} alt="" width="56" height="56" style={{ border: "2px solid #e1306c", padding: "2px" }} />
+            <span className="mark" style={{ background: "linear-gradient(135deg, #833ab4, #e1306c, #fcb045)", color: "#fff", flexShrink: 0 }}><SiInstagram size={28} /></span>
             <span className="identity"><strong>Shripal Singh</strong><span className="summary">@0x_shripal</span></span>
             <ArrowUpRight size={18} style={{ marginLeft: "auto" }} />
           </a>
@@ -133,13 +132,12 @@ function Contact({ base }: { base: string }) {
         <article className="discord-card">
           <header><span className="discord-label"><SiDiscord size={19} />Discord Server</span><span className="summary">Community</span></header>
           <a href="https://discord.gg/NusKxP8PVu" target="_blank" rel="noopener noreferrer" style={{ display: "flex", gap: "1rem", padding: "1.25rem 0" }}>
-            <span className="mark" style={{ background: "#5865f2", color: "#fff", flexShrink: 0 }}><SiDiscord size={28} /></span>
-            <span className="identity"><strong>My Discord Server</strong><span className="summary">Connect with the community</span></span>
+            <span className="mark" style={{ background: "#5865f2", color: "#fff", flexShrink: 0, overflow: "hidden" }}><SiDiscord size={28} /><img id="server-avatar" hidden alt="" width="53" height="53" style={{ borderRadius: "inherit", objectFit: "cover" }} /></span>
+            <span className="identity"><strong id="server-name">My Discord Server</strong><span className="summary">Connect with the community</span></span>
             <ArrowUpRight size={18} style={{ marginLeft: "auto" }} />
           </a>
           <a className="discord-id" href="https://discord.gg/NusKxP8PVu" target="_blank" rel="noopener noreferrer">Join server <ArrowUpRight size={15} style={{ marginLeft: "auto" }} /></a>
         </article>
-      </div>
     </section>
   );
 }
