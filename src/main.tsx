@@ -75,6 +75,7 @@ setupThemes();
 setupCopy("#copy", ".email a", "#confirmation", "Email address");
 setupCopy("#copy-id", "#discord-number", "#id-confirmation", "Discord user ID");
 setupCopy("#copy-instagram", "#instagram", "#instagram-confirmation", "Instagram profile link");
+setupCopy("#copy-server-instagram", "#server-instagram", "#server-instagram-confirmation", "Server Instagram profile link");
 setupCopy("#copy-invite", "#invite", "#invite-confirmation", "Discord invite link");
 observePresence();
 observeServer();

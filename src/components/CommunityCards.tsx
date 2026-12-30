@@ -1,7 +1,7 @@
 import React from "react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { SiDiscord, SiInstagram } from "react-icons/si";
-import { instagram, server } from "../social.json";
+import { instagram, server, serverInstagram } from "../social.json";
 
 export const instagramLink = "https://www.instagram.com/" + instagram.username + "/";
 
@@ -25,28 +25,32 @@ function CardActions({ id, label, link, copy }: {
   );
 }
 
-export function InstagramCard({ base }: { base: string }) {
-  const link = instagramLink;
+export function InstagramCard({ base, community = false }: { base: string; community?: boolean }) {
+  const profile = community ? serverInstagram : instagram;
+  const id = community ? "server-instagram" : "instagram";
+  const label = community ? "Server Instagram" : "Instagram";
+  const link = "https://www.instagram.com/" + profile.username + "/";
+  const followers = profile.followers;
   return (
-    <article className="discord-card community-card instagram-card" aria-label="Instagram profile">
+    <article className="discord-card community-card instagram-card" aria-label={label + " profile"}>
       <header>
-        <span className="discord-label"><SiInstagram size={19} aria-hidden="true" />Instagram</span>
-        {Number.isSafeInteger(instagram.followers) && instagram.followers >= 0 && (
-          <span className="card-meta" title={"Profile snapshot on " + instagram.asOf}>
-            {instagram.followers.toLocaleString("en-IN")} {instagram.followers === 1 ? "follower" : "followers"}
+        <span className="discord-label"><SiInstagram size={19} aria-hidden="true" />{label}</span>
+        {followers != null && Number.isSafeInteger(followers) && followers >= 0 && (
+          <span className="card-meta" title={"Profile snapshot on " + profile.asOf}>
+            {followers.toLocaleString("en-IN")} {followers === 1 ? "follower" : "followers"}
           </span>
         )}
       </header>
       <a className="card-identity" href={link} target="_blank" rel="noopener noreferrer">
-        <span className="instagram-photo" data-story-until={instagram.storyUntil || undefined}>
-          <img id="instagram-avatar" src={base + instagram.avatar} alt="" width="56" height="56" loading="lazy" />
+        <span className="instagram-photo" data-story-until={(!community && instagram.storyUntil) || undefined}>
+          <img id={id + "-avatar"} src={base + (profile.avatar ?? server.icon)} alt="" width="56" height="56" loading="lazy" />
         </span>
         <span className="identity">
-          <strong dir="auto">{instagram.displayName}</strong>
-          <span>@{instagram.username}</span>
+          <strong id={id + "-name"} dir="auto">{profile.displayName}</strong>
+          <span>@{profile.username}</span>
         </span>
       </a>
-      <CardActions id="instagram" label="View profile" link={link} copy="Instagram profile link" />
+      <CardActions id={id} label="View profile" link={link} copy={label + " profile link"} />
     </article>
   );
 }

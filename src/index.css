@@ -231,6 +231,12 @@ dd { display: flex; flex-wrap: wrap; color: var(--quiet); gap: .25rem 1.2rem; }
   gap: 2rem;
 }
 .contact h2 { margin-bottom: 1rem; }
+.contact .contact-card { grid-column: 1 / -1; padding-block: 1.25rem; }
+@media (min-width: 761px) {
+  .contact-card { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; }
+  .contact-card h2, .contact-card .social { margin: 0; }
+  .contact-card .social { gap: 1rem; }
+}
 .email, .social { display: flex; align-items: center; flex-wrap: wrap; }
 .email a { min-height: 44px; font-weight: 500; font-size: clamp(1.05rem, 1.6vw, 1.35rem); letter-spacing: -.035em; }
 .email a svg { color: var(--blue); }
@@ -303,12 +309,12 @@ dd { display: flex; flex-wrap: wrap; color: var(--quiet); gap: .25rem 1.2rem; }
 .instagram-photo.has-story img { border: 2px solid var(--paper); }
 .card-identity:focus-visible { outline-offset: -3px; border-radius: .65rem; }
 #server-icon { border-radius: 1rem; object-fit: cover; }
-#server-name { font-size: 1.1rem; }
+#server-name, #server-instagram-name { font-size: 1.1rem; }
 .card-actions { display: flex; margin-top: auto; border-top: 1px solid var(--line); align-items: center; min-height: 48px; }
 .card-actions a { min-height: 44px; font-size: .86rem; font-weight: 550; flex: 1; }
 @media (max-width: 386px) {
   .card-identity { gap: .8rem; }
-  #server-name { font-size: .98rem; }
+  #server-name, #server-instagram-name { font-size: .98rem; }
   .email a { font-size: .875rem; gap: .32rem; }
   .card-meta, #presence { font-size: .75rem; }
 }

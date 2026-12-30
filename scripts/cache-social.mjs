@@ -24,8 +24,7 @@ async function savePhoto(url, filename, format) {
   await writeFile("public/" + filename, Buffer.from(bytes));
 }
 
-async function instagram() {
-  const info = snapshot.instagram;
+async function instagram(info, filename) {
   const html = await (await get("https://www.instagram.com/" + info.username + "/")).text();
   const tags = html.match(/<meta\b[^>]+>/gi) || [];
   const field = key => tags.find(tag => tag.includes('property="og:' + key + '"'))
@@ -41,7 +40,8 @@ async function instagram() {
   }
   const url = new URL(field("image"));
   if (url.protocol !== "https:" || !url.hostname.endsWith(".cdninstagram.com") || url.port) throw new Error("No Instagram thumbnail");
-  await savePhoto(url, info.avatar, "image/jpeg");
+  await savePhoto(url, filename, "image/jpeg");
+  info.avatar = filename;
 }
 
 async function server() {
@@ -60,9 +60,14 @@ async function server() {
   }
 }
 
-const results = await Promise.allSettled([instagram(), server()]);
+const updates = {
+  Instagram: instagram(snapshot.instagram, snapshot.instagram.avatar),
+  "Server Instagram": instagram(snapshot.serverInstagram, "server-instagram.jpg"),
+  Server: server(),
+};
+const results = await Promise.allSettled(Object.values(updates));
 for (const [i, result] of results.entries()) {
-  const card = i ? "Server" : "Instagram";
+  const card = Object.keys(updates)[i];
   if (result.status === "rejected") console.warn(card, "using cached details.", result.reason.message);
   else console.log(card, "snapshot refreshed.");
 }

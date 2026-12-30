@@ -108,7 +108,7 @@ function Stack() {
 function Contact({ base }: { base: string }) {
   return (
     <section className="wrap block contact" style={{ alignItems: "stretch", gap: "1rem",  }} id="contact" aria-labelledby="contact-title">
-      <div className="discord-card contact-card" style={{ display: "flex", flexDirection: "column", justifyContent: "center", paddingBlock: "1.25rem" }}>
+      <div className="discord-card contact-card">
         <h2 id="contact-title">Get in touch</h2>
         <div className="email">
           <a href={"mailto:" + email}><Mail size={19} />{email}</a>
@@ -125,6 +125,7 @@ function Contact({ base }: { base: string }) {
       <LanyardCard base={base} />
       <InstagramCard base={base} />
       <ServerCard base={base} />
+      <InstagramCard base={base} community />
     </section>
   );
 }
