@@ -288,7 +288,6 @@ dd { display: flex; flex-wrap: wrap; color: var(--quiet); gap: .25rem 1.2rem; }
 .community-card header { min-height: 1.5rem; }
 .instagram-card .discord-label svg { color: #e1306c; }
 .server-count { display: inline-flex; align-items: center; gap: .28rem; font-variant-numeric: tabular-nums; }
-.instagram-card .followers::before { content: " · "; }
 .instagram-photo { border-radius: 50%; }
 .instagram-photo.has-story {
   padding: 2.5px;

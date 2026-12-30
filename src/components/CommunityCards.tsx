@@ -31,7 +31,11 @@ export function InstagramCard({ base }: { base: string }) {
     <article className="discord-card community-card instagram-card" aria-label="Instagram profile">
       <header>
         <span className="discord-label"><SiInstagram size={19} aria-hidden="true" />Instagram</span>
-        <span className="card-meta" title="Instagram does not share activity status here">Status unavailable</span>
+        {Number.isSafeInteger(instagram.followers) && instagram.followers >= 0 && (
+          <span className="card-meta" title={"Profile snapshot on " + instagram.asOf}>
+            {instagram.followers.toLocaleString("en-IN")} {instagram.followers === 1 ? "follower" : "followers"}
+          </span>
+        )}
       </header>
       <a className="card-identity" href={link} target="_blank" rel="noopener noreferrer">
         <span className="instagram-photo" data-story-until={instagram.storyUntil || undefined}>
@@ -40,9 +44,6 @@ export function InstagramCard({ base }: { base: string }) {
         <span className="identity">
           <strong dir="auto">{instagram.displayName}</strong>
           <span>@{instagram.username}</span>
-          <span className="followers" title={"Profile snapshot on " + instagram.asOf}>
-            {instagram.followers.toLocaleString("en-IN")} followers
-          </span>
         </span>
       </a>
       <CardActions id="instagram" label="View profile" link={link} copy="Instagram profile link" />
