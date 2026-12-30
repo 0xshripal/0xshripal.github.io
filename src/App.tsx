@@ -3,8 +3,10 @@ import {
   ArrowDown, ArrowUp, ArrowUpRight, Check, CodeXml, Copy, Database,
   FlaskConical, Globe2, Mail, MapPin, Terminal, Wrench,
 } from "lucide-react";
-import { SiGithub, SiInstagram, SiDiscord } from "react-icons/si";
+import { SiGithub, SiInstagram } from "react-icons/si";
+import { InstagramCard, ServerCard, instagramLink } from "./components/CommunityCards";
 import ThemeToggle from "./components/ThemeToggle";
+import Journey from "./components/Journey";
 import LanyardCard from "./components/LanyardCard";
 import { profileSnapshot } from "./profileSnapshot";
 
@@ -32,6 +34,7 @@ function Header({ base }: { base: string }) {
       <nav aria-label="Main">
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
+        <a href="#journey">Journey</a>
         <a href="#stack">Stack</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -116,28 +119,12 @@ function Contact({ base }: { base: string }) {
         </div>
         <div className="social">
           <a href={github}><SiGithub size={16} />GitHub</a>
-          <a href="https://www.instagram.com/0x_shripal/"><SiInstagram size={16} />Instagram</a>
+          <a href={instagramLink}><SiInstagram size={16} />Instagram</a>
         </div>
       </div>
       <LanyardCard base={base} />
-        <article className="discord-card instagram-card">
-          <header><span className="discord-label"><SiInstagram size={19} style={{ color: "#e1306c" }} />Instagram</span></header>
-          <a href="https://www.instagram.com/0x_shripal/" target="_blank" rel="noopener noreferrer" style={{ display: "flex", gap: "1rem", padding: "1.25rem 0" }}>
-            <span className="mark" style={{ background: "linear-gradient(135deg, #833ab4, #e1306c, #fcb045)", color: "#fff", flexShrink: 0 }}><SiInstagram size={28} /><img id="instagram-avatar" hidden alt="" width="53" height="53" style={{ borderRadius: "inherit", objectFit: "cover" }} /></span>
-            <span className="identity"><strong>Shripal Singh</strong><span className="summary">@0x_shripal</span></span>
-            <ArrowUpRight size={18} style={{ marginLeft: "auto" }} />
-          </a>
-          <a className="discord-id" href="https://www.instagram.com/0x_shripal/" target="_blank" rel="noopener noreferrer">View profile <ArrowUpRight size={15} style={{ marginLeft: "auto" }} /></a>
-        </article>
-        <article className="discord-card server-card">
-          <header><span className="discord-label"><SiDiscord size={19} />Discord Server</span><span className="summary">Community</span></header>
-          <a href="https://discord.gg/NusKxP8PVu" target="_blank" rel="noopener noreferrer" style={{ display: "flex", gap: "1rem", padding: "1.25rem 0" }}>
-            <span className="mark" style={{ background: "#5865f2", color: "#fff", flexShrink: 0, overflow: "hidden" }}><SiDiscord size={28} /><img id="server-avatar" hidden alt="" width="53" height="53" style={{ borderRadius: "inherit", objectFit: "cover" }} /></span>
-            <span className="identity"><strong id="server-name">My Discord Server</strong><span className="summary">Connect with the community</span></span>
-            <ArrowUpRight size={18} style={{ marginLeft: "auto" }} />
-          </a>
-          <a className="discord-id" href="https://discord.gg/NusKxP8PVu" target="_blank" rel="noopener noreferrer">Join server <ArrowUpRight size={15} style={{ marginLeft: "auto" }} /></a>
-        </article>
+      <InstagramCard base={base} />
+      <ServerCard base={base} />
     </section>
   );
 }
@@ -150,6 +137,7 @@ export default function App({ base }: { base: string }) {
       <main>
         <Hero />
         <Projects base={base} />
+        <Journey base={base} />
         <Stack />
         <Contact base={base} />
       </main>

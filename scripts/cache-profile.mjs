@@ -26,3 +26,5 @@ try {
   await writeFile("src/profileSnapshot.ts", "export const profileSnapshot = " + JSON.stringify(snapshot) + ";\n");
   console.log("Local Discord profile snapshot ready.");
 } catch (e) { console.warn("Using bundled fallback profile:", e.message); }
+
+await import("./cache-social.mjs");

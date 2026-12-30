@@ -1,0 +1,239 @@
+/* The cover is a native disclosure. Without scripting the chapters read as a list. */
+#journey { margin-bottom: clamp(2.5rem, 6vw, 5rem); scroll-margin-top: 1rem; }
+.journey {
+  --pad: clamp(1.4rem, 5vw, 4.4rem);
+  --ice: #b5d9ff;
+  --muted: #c2cede;
+  --hair: #ffffff30;
+  --midnight: #0b111c;
+  color: #f6f9ff;
+  color-scheme: dark;
+}
+.journey-cover, .journey-frame {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--midnight);
+  border-radius: clamp(1.3rem, 2.4vw, 2rem);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #a9c9ff26;
+}
+.journey-cover {
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-height: clamp(22rem, 39vw, 28rem);
+  padding: var(--pad);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  background: #0e131a;
+}
+.journey-cover::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #0e131a 5%, #0e131ac7 32%, #0e131a00 65%),
+              url("./art/range-night-1520.webp") right center / cover no-repeat;
+}
+.journey-cover::after, .journey-frame::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 10% -15%, #518ff735, transparent 58%);
+  pointer-events: none;
+}
+.journey-kicker, .journey-date {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  color: var(--ice);
+  text-transform: uppercase;
+  font: 500 .74rem/1.4 ui-monospace, Consolas, monospace;
+  letter-spacing: .105em;
+}
+.journey-title, .journey h3 {
+  margin: 1.5rem 0 .85rem -.035em;
+  font-size: clamp(3.3rem, 6vw, 5.3rem);
+  line-height: 1.04;
+  font-weight: 560;
+  letter-spacing: -.068em;
+}
+.journey em { color: var(--ice); }
+.journey-intro, .journey-copy { color: var(--muted); font-size: clamp(.96rem, 1.3vw, 1.1rem); line-height: 1.65; text-wrap: pretty; }
+.journey-start {
+  margin-top: 2.15rem;
+  display: inline-flex;
+  padding: .87rem 1.32rem;
+  border-radius: 3rem;
+  align-items: center;
+  gap: .85rem;
+  background: #eff6ff;
+  color: #111a26;
+  font-size: .94rem;
+  letter-spacing: -.02em;
+  font-weight: 580;
+}
+.journey-cover:hover .journey-start { background: #fff; box-shadow: 0 0 30px #94ceff38; }
+.journey-cover:focus-visible { outline-color: var(--blue); }
+.journey-frame :focus-visible { outline-color: var(--ice); outline-offset: 1px; }
+.journey-frame { margin-top: 1rem; padding: var(--pad); }
+.journey-bar, .journey-art, .journey-controls { display: none; }
+.journey-scenes { padding: 0; margin: 0; list-style: none; }
+.journey-scenes li + li { margin-top: 2rem; }
+.journey h3 { font-size: clamp(2.45rem, 5vw, 4rem); }
+.journey-date { gap: .5rem; color: #afc0d6; }
+.journey-date b { color: white; }
+.journey-date span { display: flex; gap: .85rem; align-items: center; }
+.journey-date span::before { content: ""; width: 2.3rem; height: 1px; background: var(--hair); margin-left: .4rem; }
+.journey-scenes a { color: var(--ice); margin-top: 1rem; min-height: 44px; font-size: .94rem; font-weight: 550; }
+.journey-scenes a:hover { color: white; }
+.journey.is-ready[open] .journey-cover { display: none; }
+.is-ready .journey-frame { margin-top: 0; padding-block: clamp(1.2rem, 4vh, 2.6rem); }
+.is-ready .journey-bar, .is-playing .journey-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.journey-bar { padding-bottom: 1rem; margin-bottom: 2rem; border-bottom: 1px solid var(--hair); }
+.journey-close { width: 44px; height: 44px; border: 1px solid var(--hair); border-radius: 100%; justify-content: center; }
+.journey-close:hover { background: #ffffff16; }
+.is-playing .journey-track { height: calc(var(--frame) + var(--distance)); }
+.is-playing .journey-frame {
+  position: sticky;
+  top: var(--offset);
+  height: var(--frame);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.is-playing .journey-bar { margin: 0; padding: 0; border: 0; }
+.is-playing .journey-body { display: grid; grid-template-columns: 46% 54%; align-items: center; min-height: 0; }
+.is-playing .journey-art {
+  --tint: 93, 179, 255;
+  grid-area: 1/2;
+  position: relative;
+  display: block;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  background: radial-gradient(ellipse closest-side, rgba(var(--tint),.15), transparent);
+}
+.journey-art canvas, .orbit {
+  display: block;
+  position: absolute;
+  width: 104%;
+  left: 50%;
+  top: 50%;
+  height: 104%;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+}
+.orbit {
+  width: min(90%, var(--orbit));
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid rgba(var(--tint), .20);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(var(--angle, -25deg));
+}
+.orbit::before, .orbit::after {
+  position: absolute;
+  content: "";
+  border-radius: 50%;
+}
+.orbit::before { inset: -5%; border: 1px dashed rgba(var(--tint), .23); }
+.orbit::after { inset: 50% auto auto 0; width: 7px; height: 7px; transform: translate(-50%,-50%); background: white; box-shadow: 0 0 12px 3px rgb(var(--tint)); }
+.is-playing .journey-scenes { grid-area: 1/1; display: grid; }
+.is-playing .journey-scenes li {
+  grid-area: 1/1;
+  align-self: center;
+  visibility: hidden;
+  margin: 0;
+}
+.is-playing .journey-scenes li.is-current { visibility: visible; }
+.journey-controls { padding-top: .65rem; }
+.journey-next { font-size: .84rem; min-height: 44px; color: var(--muted); gap: .72rem; }
+.wheel {
+  display: grid;
+  justify-items: center;
+  width: 18px;
+  height: 28px;
+  border: 1.5px solid currentColor;
+  border-radius: 10px;
+}
+.wheel::after { content: ""; width: 3px; height: 6px; margin-top: 5px; background: currentColor; border-radius: 2px; }
+.journey-steps { display: flex; gap: .7rem; flex: 0 1 64%; }
+.journey-steps button {
+  position: relative;
+  flex: 1;
+  min-height: 44px;
+  color: #adbed6;
+  font-size: .81rem;
+  white-space: nowrap;
+  gap: .6rem;
+  padding-top: .35rem;
+}
+.journey-steps button::before, .journey-steps button::after {
+  position: absolute;
+  inset: 0 0 auto;
+  content: "";
+  height: 2px;
+  background: var(--hair);
+}
+.journey-steps button::after { transform-origin: left; transform: scaleX(var(--fill, 0)); background: #c9e4ff; }
+.journey-steps button[aria-current], .journey-steps button:hover, .journey-next:hover { color: white; }
+.journey-steps button span:first-child { font: .73rem ui-monospace, monospace; }
+@media (prefers-reduced-motion: no-preference) {
+  .journey-cover::before, .journey-start svg { transition: transform .8s cubic-bezier(.22, .61, .36, 1); }
+  .journey-cover:hover::before { transform: scale(1.04); }
+  .journey-cover:hover .journey-start svg { transform: translate(2px, -2px) rotate(12deg); }
+  .is-playing .journey-frame { animation: enter-journey .42s ease-out; }
+  .wheel::after { animation: scroll-wheel 1.55s ease-in-out infinite; }
+  @keyframes scroll-wheel { 0% { opacity: 0; } 25% { opacity: 1; } 85%,100% { transform: translateY(9px); opacity: 0; } }
+  @keyframes enter-journey { from { opacity: .55; } }
+}
+@media (max-width: 950px) {
+  .journey-steps { flex-basis: 48%; }
+  .journey-steps button { justify-content: center; }
+  .journey-steps button span + span { display: none; }
+  .journey-copy { font-size: .93rem; }
+}
+@media (max-width: 760px) {
+  .journey-cover { min-height: 25rem; justify-content: flex-end; padding-block: 1.8rem; }
+  .journey-cover::before {
+    background: linear-gradient(0deg, #0b111c 13%, #0b111cde 38%, transparent 76%),
+                url("./art/range-night-800.webp") 76% top / auto 88% no-repeat;
+  }
+  .journey-cover::after { display: none; }
+  .journey-title { font-size: clamp(2.3rem, 9vw, 3.7rem); margin: .9rem 0 .5rem; }
+  .journey-kicker, .journey-date { font-size: .67rem; }
+  .journey-start { margin-top: 1.2rem; }
+  .is-ready .journey-frame { padding-block: 1.1rem; }
+  .is-playing .journey-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .is-playing .journey-art { grid-area: 1/1; }
+  .is-playing .journey-scenes { grid-area: 2/1; }
+  .journey h3 { margin-block: .65rem; font-size: clamp(2.15rem, 7vw, 3.2rem); }
+  .journey-copy { line-height: 1.5; }
+  .journey-scenes a { margin-top: .25rem; font-size: .87rem; }
+  .journey-steps { flex: 1; gap: .45rem; }
+  .journey-steps button { min-width: 0; }
+  .journey-next { font-size: .75rem; gap: .4rem; }
+  .journey-next svg { display: none; }
+  .orbit { width: auto; height: 82%; }
+}
+@media (max-width: 420px) {
+  .journey { --pad: 1.15rem; }
+  .journey-controls { gap: .6rem; }
+  .journey-next .wheel { width: 15px; height: 23px; }
+  .journey-next span:nth-child(2) { max-width: 4rem; text-align: left; }
+  .journey-date span::before { width: 1.5rem; }
+  .journey-copy { font-size: .895rem; }
+}
+@media (max-width: 340px) {
+  .journey-steps { gap: .28rem; }
+  .journey-title { font-size: 2rem; }
+  .journey-kicker { font-size: .61rem; }
+}

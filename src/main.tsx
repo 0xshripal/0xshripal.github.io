@@ -1,3 +1,5 @@
+import { setupJourney } from "./journey";
+import { observeServer } from "./hooks/observeServer";
 import { observePresence } from "./hooks/useLanyard";
 
 function setupThemes() {
@@ -45,10 +47,16 @@ function setupCopy(trigger: string, source: string, status: string, label: strin
   button.addEventListener("click", async () => {
     clearTimeout(reset);
     try {
-      await navigator.clipboard.writeText(content.textContent!.trim());
+      const value = content instanceof HTMLAnchorElement && content.protocol === "https:"
+        ? content.href : content.textContent!.trim();
+      await navigator.clipboard.writeText(value);
       feedback.textContent = label + " copied";
       button.classList.add("copied");
     } catch {
+      if (content instanceof HTMLAnchorElement && content.protocol === "https:") {
+        window.prompt("Copy " + label, content.href);
+        return;
+      }
       const range = document.createRange();
       range.selectNodeContents(content);
       const selection = window.getSelection();
@@ -67,25 +75,8 @@ document.querySelector("#year")!.textContent = String(new Date().getFullYear());
 setupThemes();
 setupCopy("#copy", ".email a", "#confirmation", "Email address");
 setupCopy("#copy-id", "#discord-number", "#id-confirmation", "Discord user ID");
+setupCopy("#copy-instagram", "#instagram", "#instagram-confirmation", "Instagram profile link");
+setupCopy("#copy-invite", "#invite", "#invite-confirmation", "Discord invite link");
 observePresence();
-
-
-// Resolve the public server identity from its permanent invite.
-async function loadServerIdentity() {
-  try {
-    const response = await fetch("https://discord.com/api/v10/invites/NusKxP8PVu");
-    if (!response.ok) return;
-    const { guild } = await response.json();
-    if (!guild) return;
-    const name = document.querySelector("#server-name");
-    if (name && typeof guild.name === "string") name.textContent = guild.name;
-    const avatar = document.querySelector<HTMLImageElement>("#server-avatar");
-    if (!avatar || !/^\d+$/.test(guild.id) || !/^(a_)?[a-f0-9]+$/.test(guild.icon || "")) return;
-    avatar.addEventListener("load", () => {
-      avatar.hidden = false;
-      avatar.parentElement?.querySelector("svg")?.setAttribute("style", "display:none");
-    }, { once: true });
-    avatar.src = "https://cdn.discordapp.com/icons/" + guild.id + "/" + guild.icon + ".webp?size=128";
-  } catch { /* Keep the branded fallback when the invite API is unavailable. */ }
-}
-void loadServerIdentity();
+observeServer();
+setupJourney();
