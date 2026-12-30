@@ -1,4 +1,3 @@
-import { setupJourney } from "./journey";
 import { observeServer } from "./hooks/observeServer";
 import { observePresence } from "./hooks/useLanyard";
 
@@ -79,4 +78,18 @@ setupCopy("#copy-instagram", "#instagram", "#instagram-confirmation", "Instagram
 setupCopy("#copy-invite", "#invite", "#invite-confirmation", "Discord invite link");
 observePresence();
 observeServer();
-setupJourney();
+
+// Only an active story confirmed by the owner API gets a ring. The client
+// checks expiry even when the page has been open or cached for hours.
+const photo = document.querySelector<HTMLElement>(".instagram-photo[data-story-until]");
+if (photo) {
+  const until = Number(photo.dataset.storyUntil);
+  const refresh = () => {
+    const left = until - Date.now();
+    const active = left > 0 && left <= 86400000;
+    photo.classList.toggle("has-story", active);
+    if (active) window.setTimeout(() => photo.classList.remove("has-story"), left);
+  };
+  refresh();
+  window.addEventListener("pageshow", refresh);
+}

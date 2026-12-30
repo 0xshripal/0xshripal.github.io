@@ -1,4 +1,4 @@
-@import "./journey.css";
+@import "./cover.css";
 @font-face {
   font-family: Inter;
   src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
@@ -268,7 +268,7 @@ dd { display: flex; flex-wrap: wrap; color: var(--quiet); gap: .25rem 1.2rem; }
 #presence[data-value=idle] { --dot: #eda827; }
 #presence[data-value=offline] { --dot: #8a94a3; }
 #discord, .card-identity { display: flex; padding: 1.25rem 0; gap: 1.1rem; }
-#discord .portrait, .instagram-ring, #server-icon { width: 56px; height: 56px; flex: none; }
+#discord .portrait, .instagram-photo, #server-icon { width: 56px; height: 56px; flex: none; }
 #discord .frame { inset: -7px; width: 70px; height: 70px; }
 .identity { min-width: 0; overflow-wrap: anywhere; }
 .identity strong { font-size: 1.24rem; line-height: 1.35; }
@@ -287,19 +287,22 @@ dd { display: flex; flex-wrap: wrap; color: var(--quiet); gap: .25rem 1.2rem; }
 .community-card { display: flex; flex-direction: column; }
 .community-card header { min-height: 1.5rem; }
 .instagram-card .discord-label svg { color: #e1306c; }
-.instagram-ring {
+.server-count { display: inline-flex; align-items: center; gap: .28rem; font-variant-numeric: tabular-nums; }
+.instagram-card .followers::before { content: " · "; }
+.instagram-photo { border-radius: 50%; }
+.instagram-photo.has-story {
   padding: 2.5px;
-  border-radius: 50%;
   background: linear-gradient(40deg, #ffa92f 12%, #f23870 49%, #9938cf 88%);
 }
-.instagram-ring img {
+.instagram-photo img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border: 2px solid var(--paper);
   border-radius: inherit;
 }
+.instagram-photo.has-story img { border: 2px solid var(--paper); }
+.card-identity:focus-visible { outline-offset: -3px; border-radius: .65rem; }
 #server-icon { border-radius: 1rem; object-fit: cover; }
 #server-name { font-size: 1.1rem; }
 .card-actions { display: flex; margin-top: auto; border-top: 1px solid var(--line); align-items: center; min-height: 48px; }

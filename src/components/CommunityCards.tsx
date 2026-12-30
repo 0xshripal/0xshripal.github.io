@@ -31,17 +31,18 @@ export function InstagramCard({ base }: { base: string }) {
     <article className="discord-card community-card instagram-card" aria-label="Instagram profile">
       <header>
         <span className="discord-label"><SiInstagram size={19} aria-hidden="true" />Instagram</span>
-        <span className="card-meta" title={"Profile snapshot on " + instagram.asOf}>
-          {instagram.followers.toLocaleString("en-IN")} followers
-        </span>
+        <span className="card-meta" title="Instagram does not share activity status here">Status unavailable</span>
       </header>
       <a className="card-identity" href={link} target="_blank" rel="noopener noreferrer">
-        <span className="instagram-ring">
+        <span className="instagram-photo" data-story-until={instagram.storyUntil || undefined}>
           <img id="instagram-avatar" src={base + instagram.avatar} alt="" width="56" height="56" loading="lazy" />
         </span>
         <span className="identity">
           <strong dir="auto">{instagram.displayName}</strong>
           <span>@{instagram.username}</span>
+          <span className="followers" title={"Profile snapshot on " + instagram.asOf}>
+            {instagram.followers.toLocaleString("en-IN")} followers
+          </span>
         </span>
       </a>
       <CardActions id="instagram" label="View profile" link={link} copy="Instagram profile link" />
@@ -55,15 +56,18 @@ export function ServerCard({ base }: { base: string }) {
     <article className="discord-card community-card server-card" aria-label="Discord server">
       <header>
         <span className="discord-label"><SiDiscord size={19} aria-hidden="true" />Discord server</span>
-        <span id="server-online" className="card-meta" hidden />
+        <span className="card-meta server-count">
+          <span id="server-online" hidden />
+          <span id="server-members" title={"Approximate membership on " + server.asOf}>
+            {server.members.toLocaleString("en-IN")} members
+          </span>
+        </span>
       </header>
       <a className="card-identity" href={link} target="_blank" rel="noopener noreferrer">
         <img id="server-icon" src={base + server.icon} alt="" width="56" height="56" loading="lazy" />
         <span className="identity">
           <strong id="server-name" dir="auto">{server.name}</strong>
-          <span id="server-members" title={"Approximate membership on " + server.asOf}>
-            {server.members.toLocaleString("en-IN")} members
-          </span>
+          <span>discord.gg/{server.code}</span>
         </span>
       </a>
       <CardActions id="invite" label="Join server" link={link} copy="Discord invite link" />

@@ -1,0 +1,99 @@
+#journey { margin-bottom: clamp(2.5rem, 6vw, 5rem); scroll-margin-top: 1rem; }
+#journey {
+  --pad: clamp(1.4rem, 5vw, 4.4rem);
+  --ice: #b5d9ff;
+  --muted: #c2cede;
+  --hair: #ffffff30;
+  --midnight: #0b111c;
+  color: #f6f9ff;
+  color-scheme: dark;
+}
+.journey-cover {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--midnight);
+  border-radius: clamp(1.3rem, 2.4vw, 2rem);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #a9c9ff26;
+}
+.journey-cover {
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-height: clamp(22rem, 39vw, 28rem);
+  padding: var(--pad);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  background: #0e131a;
+  view-transition-name: journey;
+}
+.journey-cover::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #0e131a 5%, #0e131ac7 40%, #0e131a00 72%),
+              url("./art/range-night-1520.webp") right center / cover no-repeat;
+}
+.journey-cover::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 10% -15%, #518ff735, transparent 58%);
+  pointer-events: none;
+}
+.journey-kicker {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  color: var(--ice);
+  text-transform: uppercase;
+  font: 500 .74rem/1.4 ui-monospace, Consolas, monospace;
+  letter-spacing: .105em;
+}
+.journey-title {
+  margin: 1.5rem 0 .85rem -.035em;
+  font-size: clamp(3.3rem, 6vw, 5.3rem);
+  line-height: 1.04;
+  font-weight: 560;
+  letter-spacing: -.068em;
+}
+#journey em { color: var(--ice); }
+.journey-intro { color: var(--muted); font-size: clamp(.96rem, 1.3vw, 1.1rem); max-width: 26em; line-height: 1.65; text-wrap: pretty; }
+.journey-start {
+  margin-top: 2.15rem;
+  display: inline-flex;
+  padding: .87rem 1.32rem;
+  border-radius: 3rem;
+  align-items: center;
+  gap: .85rem;
+  background: #eff6ff;
+  color: #111a26;
+  font-size: .94rem;
+  letter-spacing: -.02em;
+  font-weight: 580;
+}
+.journey-cover:hover .journey-start { background: #fff; box-shadow: 0 0 30px #94ceff38; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(journey) { animation-duration: .64s; animation-timing-function: cubic-bezier(.19, .8, .21, 1); }
+  .journey-cover::before, .journey-start svg { transition: transform .65s cubic-bezier(.22, .61, .36, 1); }
+  .journey-cover:hover::before { transform: scale(1.05); }
+  .journey-cover:hover .journey-start svg { transform: translate(2px, -2px) rotate(12deg); }
+}
+@media (max-width: 760px) {
+  .journey-cover { min-height: 25rem; justify-content: flex-end; padding-block: 1.8rem; }
+  .journey-cover::before {
+    background: linear-gradient(0deg, #0b111c 13%, #0b111cde 38%, transparent 76%),
+                url("./art/range-night-800.webp") 76% top / auto 88% no-repeat;
+  }
+  .journey-cover::after { display: none; }
+  .journey-title { font-size: clamp(2.3rem, 9vw, 3.7rem); margin: .9rem 0 .5rem; }
+  .journey-kicker { font-size: .67rem; }
+  .journey-start { margin-top: 1.2rem; }
+}
+@media(max-width: 360px) { .journey-title { font-size: 1.95rem; } }

@@ -79,13 +79,72 @@ const summit: Model = (u, v, w) => {
   return [x, .42 + z * .42 - height * (1 + rock), z];
 };
 
-const tones = [[93, 179, 255], [179, 142, 255], [50, 230, 209], [255, 170, 93]];
+const signature: Model = (u, v, w) => {
+  // Two continuous Bezier arcs form a three-dimensional ribbon monogram.
+  const t = Math.min(1, u * 2) - Math.max(0, 2 * u - 1);
+  const sign = u < .5 ? 1 : -1;
+  const s = 1 - t;
+  const x = .52 * s*s*s - .62 * 3*s*s*t - .73 * 3*s*t*t;
+  const y = -.49 * s*s*s - 1.17 * 3*s*s*t - .21 * 3*s*t*t;
+  const d = w < .3 ? Math.sign(v - .5) : 2 * v - 1;
+  const twist = u * tau * 1.55;
+  return [sign * x + .145 * d * cos(twist), sign * y + .115 * d * sin(twist), .2 * d + .16 * sin(twist)];
+};
+
+const gamepad: Model = (u, v, w) => {
+  const side = v < .5 ? -1 : 1;
+  const a = tau * u;
+  if (w < .32) {
+    if (side < 0) {
+      const t = (w < .16 ? w : w - .16) / .16 - .5;
+      return [-.49 + (t < 0 ? .095 * (v * 2 - .5) : .31 * (u - .5)), -.13 + (t < 0 ? .31 * (u - .5) : .095 * (v * 2 - .5)), .156];
+    }
+    const theta = Math.floor(w * 12.5) * tau / 4;
+    return [.49 + .126 * cos(theta) + .045 * cos(a), -.13 + .126 * sin(theta) + .045 * sin(a), .165];
+  }
+  if (w < .47) {
+    const r = w < .41 ? .098 : .065;
+    return [side * .235 + r * cos(a), .09 + r * sin(a), .175];
+  }
+  if (w < .58) return [side * (.48 + .155 * cos(a)), -.12 + .155 * sin(a), .10];
+  const points = [[0,-.36],[.34,-.36],[.49,-.43],[.64,-.4],[.74,-.3],[.85,.08],[.89,.4],[.84,.55],[.71,.57],[.62,.52],[.39,.23],[0,.23]];
+  const edge = Math.floor(u * (points.length - 1));
+  const p = points[edge], q = points[edge+1], t = u*(points.length-1) - edge;
+  const z = w < .73 ? -.14 : w > .8 ? .14 : (w - .765) * 4;
+  return [side * (p[0] + (q[0]-p[0])*t), p[1] + (q[1]-p[1])*t, z];
+};
+
+const cube: Model = (u, v, w) => {
+  const a = u * 2 - 1, b = Math.sign(v - .5);
+  const scale = w < .36 ? .26 : .61;
+  const axis = Math.floor(w * 36) % 3;
+  const c = w > .83 ? (Math.round(v * 16) / 4 % 2 - 1) : Math.sign(v % .5 - .25);
+  const coords = [a * scale, b * scale, c * scale];
+  const x = coords[axis], y = coords[(axis+1)%3], z = coords[(axis+2)%3];
+  return [x * .96 + z * .28, y * .87 - z * .48, y * .48 + z * .87];
+};
+
+const trophy: Model = (u, v, w) => {
+  const a = u * tau;
+  if (w < .22) return [Math.sign(w - .11) * (.42 + .29 * sin(v * Math.PI)), -.59 + v * .63, .025 * cos(a)];
+  let y = -.72 + v * .96;
+  let r = .515 * sqrt(1 - v * v);
+  if (w < .32) { y = -.72 + .035 * v; r = .535; }
+  else if (w < .44) { y = .22 + .355 * v; r = .07 + .056 * cos(v * tau); }
+  else if (w < .6) { y = .555 + .17 * v; r = .31 + .042 * v; }
+  else if (w < .68) { y = .72; r = .35; }
+  return [r * cos(a), y, r * sin(a)];
+};
+
+const tones = [[110, 201, 255], [93, 179, 255], [179, 142, 255], [50, 230, 209],
+  [255, 143, 112], [192, 170, 255], [255, 170, 93], [255, 212, 113]];
+
 
 export function createArtwork(canvas: HTMLCanvasElement, compact: boolean) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const count = compact ? 2600 : 5400;
-  const models = [terminal, book, flask, summit];
+  const models = [signature, terminal, book, flask, gamepad, cube, summit, trophy];
   const shapes = models.map(() => new Float32Array(count * 3));
   let seed = 17;
   const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
@@ -94,21 +153,18 @@ export function createArtwork(canvas: HTMLCanvasElement, compact: boolean) {
     for (let j = 0; j < models.length; j++) shapes[j].set(models[j](u, v, w), 3 * n);
   }
 
-  return (position: number, intro = 0) => {
-    const i = Math.min(Math.floor(position), shapes.length - 2);
-    const turn = position - i;
-    const t = Math.max(0, Math.min(1, (turn - .2) / .6));
-    const mix = t * t * (3 - 2 * t);
+  const yawByModel = [-.17, -.4, -.4, -.4, -.23, -.42, .4, -.3];
+  return (i: number, j: number, mix: number, intro = 0) => {
     const burst = 4 * mix * (1 - mix) + intro;
-    const yaw = -.4 + .8 * Math.max(0, position - 2) + .22 * sin(tau * position) + burst * 1.3;
+    const yaw = yawByModel[i] * (1-mix) + yawByModel[j] * mix + burst * 1.25;
     const pitch = -.10 * (1 - burst);
     const cy = cos(yaw), sy = sin(yaw), cp = cos(pitch), sp = sin(pitch);
-    const from = shapes[i], to = shapes[i + 1];
+    const from = shapes[i], to = shapes[j];
     const size = canvas.width;
     const unit = size * .398;
-    const rgb = tones[i].map((c, j) => Math.round(c + (tones[i + 1][j] - c) * mix));
+    const rgb = tones[i].map((c, k) => Math.round(c + (tones[j][k] - c) * mix));
     const tint = rgb.join(", ");
-    canvas.parentElement?.style.setProperty("--tint", tint);
+    canvas.closest?.<HTMLElement>(".journey-frame")?.style.setProperty("--tint", tint);
     ctx.clearRect(0, 0, size, size);
     ctx.globalCompositeOperation = "lighter";
     // Draw in bands to minimize state changes even on low-end mobile GPUs.

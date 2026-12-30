@@ -3,38 +3,53 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "17,47 * * * *"
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
   group: portfolio-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
+    if: github.event_name != 'schedule' || vars.INSTAGRAM_STORIES == 'true'
+    outputs:
+      publish: ${{ steps.artifact.outcome }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - id: story
+        run: node scripts/instagram-story.mjs
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'schedule' || steps.story.outputs.changed == 'true'
         id: pages
-      - run: npm install
-      - run: node scripts/cache-profile.mjs
-      - run: npm run build
+      - name: Build both pages
+        if: github.event_name != 'schedule' || steps.story.outputs.changed == 'true'
         env:
           PAGES_BASE: /
-      - run: node scripts/inline-build.mjs
-      - run: |
+        run: |
+          npm install
+          node scripts/cache-profile.mjs
+          npm run build
+          node scripts/inline-build.mjs
           cp receive.png dist/receive.png
           touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
+        id: artifact
+        if: github.event_name != 'schedule' || steps.story.outputs.changed == 'true'
         with:
           name: github-pages
           path: dist
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -39,9 +39,9 @@ export function observeServer() {
         members.textContent = total.toLocaleString("en-IN") + (total === 1 ? " member" : " members");
         members.title = "Approximate member count from Discord";
       }
-      online.hidden = !Number.isSafeInteger(active) || active < 0;
+      online.hidden = !Number.isSafeInteger(active) || active < 0 || !Number.isSafeInteger(total) || total < active;
       if (!online.hidden) {
-        online.textContent = active.toLocaleString("en-IN") + " online";
+        online.textContent = active.toLocaleString("en-IN") + " online /";
         online.title = "Approximate online count from Discord";
       }
       if (invite.guild.name) name.textContent = invite.guild.name;

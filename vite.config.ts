@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { defineConfig } from "vite";
+import { JourneyPage } from "./src/components/Journey";
 import App from "./src/App";
 import { profileSnapshot } from "./src/profileSnapshot";
 
@@ -17,6 +18,7 @@ export default defineConfig({
       handler(html) {
         return html
           .replace("%BASE_URL%avatar.png", () => base + profileSnapshot.avatar)
+          .replace("<!-- JOURNEY -->", () => renderToStaticMarkup(createElement(JourneyPage, { base })))
           .replace("<!-- PORTFOLIO -->", () => renderToStaticMarkup(createElement(App, { base })));
       },
     },
@@ -30,5 +32,5 @@ export default defineConfig({
       }
     },
   }],
-  build: { modulePreload: false },
+  build: { modulePreload: false, rollupOptions: { input: ["index.html", "journey/index.html"] } },
 });
