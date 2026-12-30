@@ -17,7 +17,7 @@ export function setupJourney() {
   let draw: ReturnType<typeof createArtwork>;
   let current = -1, offset = 0, stride = 1, pending = 0, entered = 0;
   let playing = false;
-  let previous = -1;
+  let previous = -1, painted = 0, updated = 0;
 
   function select(index: number) {
     if (current === index) return;
@@ -40,20 +40,24 @@ export function setupJourney() {
     if (rect.bottom < 0 || rect.top > window.innerHeight) return;
     const pos = clamp((offset - rect.top) / stride, last);
     const intro = Math.pow(clamp(1 - (time - entered) / 760), 3);
-    if (previous === pos && !intro) return;
-    previous = intro ? -1 : pos;
     select(Math.round(pos));
-    const delta = pos - current;
-    const entry = Math.pow(clamp((Math.abs(delta) - .18) / .32), 2);
-    const scene = scenes[current];
-    scene.style.opacity = String(1 - .84 * entry);
-    scene.style.transform = "translateY(" + (-Math.sign(delta) * 34 * entry) + "px)";
-    steps.forEach((button, i) => {
-      button.style.setProperty("--fill", String(clamp((pos - i + .5) * 2)));
-    });
-    frame.style.setProperty("--angle", (pos * 114 - 25) + "deg");
-    draw?.(pos, intro);
-    if (intro) schedule();
+    if (previous !== pos) {
+      steps.forEach((button, i) => {
+        button.style.setProperty("--fill", String(clamp((pos - i + .5) * 2)));
+      });
+      frame.style.setProperty("--angle", (pos * 114 - 25) + "deg");
+      previous = pos;
+    }
+
+    // Keep the destination inside the intact part of each model. Only the
+    // particles settle after a wheel tick, never the reader's scroll position.
+    const target = current + (pos - current) * .3;
+    const elapsed = Math.min(45, Math.max(1, time - updated));
+    updated = time;
+    painted += (target - painted) * (1 - Math.exp(-elapsed / 144));
+    if (Math.abs(target - painted) < .003) painted = target;
+    draw?.(painted, intro);
+    if (intro || painted !== target) schedule();
   }
 
   function schedule() {
@@ -85,8 +89,6 @@ export function setupJourney() {
       if (canvas.width !== resolution) canvas.width = canvas.height = resolution;
       previous = -1;
       schedule();
-    } else {
-      scenes.forEach(scene => { scene.style.opacity = ""; scene.style.transform = ""; });
     }
   }
 
@@ -131,6 +133,8 @@ export function setupJourney() {
       return;
     }
     entered = performance.now();
+    updated = entered;
+    painted = 0;
     current = -1;
     select(0);
     layout();

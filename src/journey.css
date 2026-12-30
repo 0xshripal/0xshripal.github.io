@@ -191,6 +191,8 @@
   .journey-cover:hover::before { transform: scale(1.04); }
   .journey-cover:hover .journey-start svg { transform: translate(2px, -2px) rotate(12deg); }
   .is-playing .journey-frame { animation: enter-journey .42s ease-out; }
+  .is-playing .journey-scenes li.is-current { animation: chapter-in .4s ease-out; }
+  @keyframes chapter-in { from { opacity: .6; transform: translateY(14px); } }
   .wheel::after { animation: scroll-wheel 1.55s ease-in-out infinite; }
   @keyframes scroll-wheel { 0% { opacity: 0; } 25% { opacity: 1; } 85%,100% { transform: translateY(9px); opacity: 0; } }
   @keyframes enter-journey { from { opacity: .55; } }
