@@ -1,10 +1,11 @@
-import { createArtwork } from "./journeyArt";
+import { drawEmblem } from "./journeyArt";
 
+const root = document.documentElement;
 const frame = document.querySelector<HTMLElement>(".journey-frame")!;
-const canvas = frame.querySelector("canvas")!;
 const scenes = Array.from(frame.querySelectorAll<HTMLElement>(".scene"));
-const captions = scenes.map(scene => scene.querySelector<HTMLElement>(".content")!);
-const symbols = scenes.map(scene => scene.querySelector<HTMLElement>(".symbol")!);
+const content = scenes.map(scene => scene.querySelector<HTMLElement>(".content")!);
+const symbols = scenes.map(scene => scene.querySelector<HTMLCanvasElement>(".symbol canvas")!);
+const skies = Array.from(frame.querySelectorAll<HTMLElement>(".sky picture"));
 const steps = Array.from(frame.querySelectorAll<HTMLButtonElement>(".steps button"));
 const prev = frame.querySelector<HTMLButtonElement>(".prev")!;
 const next = frame.querySelector<HTMLButtonElement>(".next")!;
@@ -12,23 +13,30 @@ const hint = frame.querySelector<HTMLButtonElement>(".next-hint")!;
 const status = frame.querySelector<HTMLElement>(".announcement")!;
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const last = scenes.length - 1;
-const draw = createArtwork(canvas, scenes.map(scene => scene.dataset.art!));
-const clamp = (t: number) => Math.min(1, Math.max(0, t));
-const root = document.documentElement;
-let travel: { from: number; index: number; start: number } | undefined;
-let current = -1;
-let scheduled = 0;
-let width = 0, height = 0, symbolHeight = 0;
-let starts: number[] = [], centers: number[] = [], overflows: number[] = [];
-let intro = motion.matches || window.scrollY > 0 ? 0 : performance.now();
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const ease = (t: number) => t*t*(3-2*t);
+const colors = scenes.map((scene,i) => {
+  const color = drawEmblem(symbols[i],scene.dataset.art!,i);
+  scene.style.setProperty("--ink",color);
+  return color;
+});
+
+let starts: number[] = [], overflow: number[] = [];
+let height = 0, current = -1, request = 0;
+let paged = false;
+let travel: { from: number; index: number; start: number; duration: number } | undefined;
+let finger: { x: number; y: number; origin: number; chapter: number } | undefined;
+let dragY: number | undefined;
+let lastPaint = -1;
 
 function select(index: number) {
   if (index === current) return;
   current = index;
+  frame.style.setProperty("--ink", colors[index]);
   steps.forEach((step, i) => {
-    if (i === current) step.setAttribute("aria-current", "step");
+    if (i === index) step.setAttribute("aria-current", "step");
     else step.removeAttribute("aria-current");
-    scenes[i].inert = !motion.matches && i !== current;
+    scenes[i].inert = paged && i !== index;
   });
   prev.disabled = index === 0;
   next.disabled = index === last;
@@ -36,120 +44,131 @@ function select(index: number) {
   status.textContent = (index + 1) + " of " + scenes.length + ", " + steps[index].title;
 }
 
-// The page scrolls normally. Derive every moving layer from that same distance,
-// including the return trip, so touch inertia and trackpad reversals stay in sync.
-function paint(time: number) {
-  scheduled = 0;
-  if (travel) {
-    const u = clamp((time - travel.start) / 840);
-    const ease = .5 - .5 * Math.cos(u * Math.PI);
-    const top = travel.from + (starts[travel.index] - travel.from) * ease;
-    window.scrollTo({ top, behavior: "instant" });
-    if (u === 1) cancelTravel();
-    else schedule();
-  }
-  const y = Math.max(0, window.scrollY);
+// The same position always produces the same frame in either direction.
+// Text moves with the document. The scenery travels more slowly behind it.
+function render(y: number) {
+  if (lastPaint === y) return;
+  lastPaint = y;
   let i = 0;
-  while (i < last && y >= starts[i + 1]) i++;
-  const j = Math.min(last, i + 1);
-  const overflow = overflows[i];
-  const offset = starts[i] + overflow;
-  const t = i === last ? 0 : clamp((y - offset) / (starts[j] - offset));
+  while (i < last && y >= starts[i+1]) i++;
+  const top = starts[i] + overflow[i];
+  const t = i === last ? 0 : clamp((y-top)/(starts[i+1]-top));
   const position = i + t;
-  const active = Math.round(position);
-  select(active);
-  const reduced = motion.matches;
-  const entry = intro && !reduced ? (1 - clamp((time - intro) / 1000)) ** 3 : 0;
-  if (!entry) intro = 0;
-  else schedule();
+  select(Math.round(position));
 
-  const progress = reduced ? active : position;
-  // Keep moving frames inexpensive, then resolve the artwork at display density.
-  const moving = entry > .004 || Math.abs(progress - active) > .003;
-  const limit = moving ? 520000 : 2500000;
-  const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(limit / (width * height)));
-  if (canvas.width !== Math.round(width * dpr)) canvas.width = Math.round(width * dpr);
-  if (canvas.height !== Math.round(height * dpr)) canvas.height = Math.round(height * dpr);
-  const center = centers[i] + (centers[j] - centers[i]) * (progress - i) - Math.min(overflow, y - starts[i]);
-  const tint = draw?.(progress, center, symbolHeight, width, height, entry);
-  if (tint) frame.style.setProperty("--ink", "rgb(" + tint + ")");
-  captions.forEach((caption, n) => {
-    const delta = position - n;
-    const distance = Math.abs(delta);
-    steps[n].style.setProperty("--filled", String(clamp(progress - n + 1)));
-    if (reduced) {
-      caption.style.removeProperty("opacity");
-      caption.style.removeProperty("transform");
-      return;
+  for (let n = 0; n <= last; n++) {
+    const d = position - n;
+    const distance = Math.abs(d);
+    const layer = skies[n];
+    const active = n === i || (n === i+1 && t > 0);
+    const still = motion.matches || !paged;
+    // Fade the upper layer over a fully opaque lower one, so no dark seam
+    // or exposure jump occurs at halfway, even during an interrupted swipe.
+    layer.style.opacity = !active ? "0" : n === i ? "1" : String(ease(t));
+    layer.style.transform = !active || still ? "none" :
+      "translate3d(0," + (-d*8) + "%,0) scale(" + (1+distance*.18) + ")";
+    steps[n].style.setProperty("--filled", String(clamp(d+1)));
+    if (still) {
+      content[n].style.opacity = "1";
+      content[n].style.transform = symbols[n].style.transform = "none";
+    } else if (distance >= 1) {
+      content[n].style.opacity = "0";
+      content[n].style.transform = symbols[n].style.transform = "none";
+    } else {
+      content[n].style.opacity = String(1-ease(clamp((distance-.14)/.64)));
+      content[n].style.transform = "translate3d(0," + (d*height*.09) + "px,0) scale(" + (1-distance*.09) + ")";
+      symbols[n].style.transform = "rotate(" + (-22*d) + "deg) scale(" + (1-distance*.36) + ")";
     }
-    const fade = clamp((distance - .045) / .34);
-    const opacity = (1 - fade * fade * (3 - 2 * fade)) * (1 - entry);
-    caption.style.opacity = String(opacity);
-    if (distance > .55) return;
-    const zoom = 1 + delta * .68 - entry * .16;
-    const shift = height * (.42 * delta + entry * .12);
-    caption.style.transform = "translate3d(0," + shift + "px,0) scale(" + zoom + ")";
-  });
+  }
 }
 
 function schedule() {
-  if (!scheduled) scheduled = requestAnimationFrame(paint);
+  if (!request) request = requestAnimationFrame(update);
+}
+
+function update(now: number) {
+  request = 0;
+  if (dragY !== undefined) {
+    window.scrollTo(0,dragY);
+    dragY = undefined;
+  } else if (travel) {
+    const t = clamp((now - travel.start) / travel.duration);
+    const dest = starts[travel.index];
+    window.scrollTo(0, travel.from + (dest - travel.from)*ease(t));
+    if (t < 1) schedule();
+    else travel = undefined;
+  }
+  render(Math.max(0,window.scrollY));
 }
 
 function measure() {
-  width = canvas.clientWidth;
-  height = canvas.clientHeight;
-  if (!width || !height) return;
+  const previous = current;
+  const oldHeight = height;
+  height = root.clientHeight;
   starts = scenes.map(scene => scene.offsetTop);
-  symbolHeight = symbols[0].offsetHeight;
-  centers = captions.map(caption => caption.offsetTop + symbolHeight / 2);
-  overflows = scenes.map(scene => Math.max(0, scene.offsetHeight - height));
-  schedule();
-}
-
-function cancelTravel() {
-  travel = undefined;
-  root.classList.remove("travelling");
+  overflow = scenes.map(scene => Math.max(0,scene.offsetHeight-height));
+  paged = overflow.every(value => value <= 1);
+  root.classList.toggle("paged",paged);
+  if (paged && oldHeight && oldHeight !== height && !travel && !finger && previous >= 0) {
+    window.scrollTo(0,starts[previous]);
+  }
+  current = lastPaint = -1;
+  render(Math.max(0,window.scrollY));
 }
 
 function go(index: number) {
   if (index < 0 || index > last) return;
+  if (travel?.index === index) return;
   const from = window.scrollY;
-  intro = 0;
-  if (motion.matches || Math.abs(index - current) > 1 || Math.abs(starts[index] - from) < 2) {
-    // A direct chapter selection should not flash every intervening chapter.
-    cancelTravel();
-    if (!motion.matches && index !== current) intro = performance.now();
-    window.scrollTo({ top: starts[index], behavior: "instant" });
-  } else {
-    root.classList.add("travelling");
-    travel = { from, index, start: performance.now() };
+  const distance = Math.abs(starts[index]-from);
+  travel = undefined;
+  dragY = undefined;
+  if (distance < 2 || !paged || motion.matches || distance > height*1.6) {
+    // Jump directly across multiple chapters without cycling through the others.
+    window.scrollTo(0,starts[index]);
+    render(starts[index]);
+    if (paged && !motion.matches && distance > height*1.6) {
+      content[index].animate([{opacity: .3, transform: "translateY(16px)"}, {opacity: 1, transform: "none"}], {duration: 300, easing:"ease-out"});
+    }
+    return;
   }
+  travel = { from, index, start: performance.now(), duration: 575*Math.sqrt(distance/height) };
   schedule();
 }
 
-// A single mouse notch is shorter than half a viewport. Give discrete wheel
-// gestures a full travel distance. Touch and fine trackpad scrolling stay native.
-let wheelAt = -Infinity, wheelDirection = 0, stepping = false;
+// Reverse to the departing chapter from the exact pixel currently on screen.
+// A new input never has to wait for the previous animation to finish.
+function step(direction: number) {
+  if (travel) {
+    const heading = Math.sign(starts[travel.index]-travel.from);
+    if (heading !== direction) {
+      go(travel.index + direction);
+      return;
+    }
+  }
+  go(current + direction);
+}
+
+let wheelAt = -Infinity, advancedAt = -Infinity, wheelDirection = 0, accumulated = 0;
 window.addEventListener("wheel", event => {
-  if (event.ctrlKey || event.metaKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  if (!paged || event.ctrlKey || event.metaKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  if (event.cancelable) event.preventDefault();
   const now = performance.now();
   const direction = Math.sign(event.deltaY);
-  const first = now - wheelAt > 180 || direction !== wheelDirection;
+  const delta = Math.abs(event.deltaY) * (event.deltaMode ? 16 : 1);
+  // A reversal starts immediately. Keep long, deliberate rolls moving without
+  // counting the small decaying trackpad events as another chapter.
+  if (now-wheelAt > 145 || direction !== wheelDirection ||
+      (!travel && now-advancedAt >= 575 && delta >= 32)) {
+    accumulated = 0;
+    advancedAt = -Infinity;
+  }
   wheelAt = now;
   wheelDirection = direction;
-  if (first) {
-    stepping = !overflows[current] && (event.deltaMode !== 0 || Math.abs(event.deltaY) >= 45);
-  }
-  if (!stepping || !event.cancelable) {
-    if (travel) cancelTravel();
-    return;
-  }
-  event.preventDefault();
-  if (first) {
-    const y = window.scrollY;
-    if (direction > 0) go(starts.findIndex(top => top > y + 1));
-    else go(starts.filter(top => top < y - 1).length - 1);
+  accumulated += delta;
+  if (advancedAt === -Infinity && accumulated >= 6) {
+    step(direction);
+    advancedAt = now;
   }
 }, { passive: false });
 
@@ -157,53 +176,81 @@ document.addEventListener("keydown", event => {
   if (event.metaKey || event.altKey || event.ctrlKey || event.defaultPrevented) return;
   if (event.key === "Escape") { frame.querySelector<HTMLAnchorElement>(".exit")!.click(); return; }
   if (event.key === " " && (event.target as HTMLElement).closest("button, a")) return;
-  const jump: Record<string, number> = {
-    ArrowRight: current + 1, ArrowDown: current + 1, PageDown: current + 1, " ": current + (event.shiftKey ? -1 : 1),
-    ArrowLeft: current - 1, ArrowUp: current - 1, PageUp: current - 1, Home: 0, End: last,
+  if (!paged && ["ArrowDown","ArrowUp","PageDown","PageUp"," "].includes(event.key)) return;
+  const keys: Record<string,number> = {
+    ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": event.shiftKey ? -1 : 1,
+    ArrowLeft: -1, ArrowUp: -1, PageUp: -1,
   };
-  if (!Object.prototype.hasOwnProperty.call(jump, event.key)) return;
-  // At high zoom or in a short window, allow scrolling through long chapters.
-  if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "].includes(event.key)) {
-    const scene = scenes[current].getBoundingClientRect();
-    if (jump[event.key] > current ? scene.bottom > height + 1 : scene.top < -1) return;
-  }
+  if (event.key !== "Home" && event.key !== "End" && !Object.prototype.hasOwnProperty.call(keys,event.key)) return;
   event.preventDefault();
-  if (!event.repeat) go(jump[event.key]);
+  if (event.repeat) return;
+  if (event.key === "Home") go(0);
+  else if (event.key === "End") go(last);
+  else step(keys[event.key]);
 });
 
-let touch: { x: number; y: number; chapter: number } | undefined;
-frame.addEventListener("touchstart", e => {
-  if (travel) cancelTravel();
-  const finger = e.touches[0];
-  touch = e.touches.length === 1 ? { x: finger.clientX, y: finger.clientY, chapter: current } : undefined;
-}, { passive: true });
-frame.addEventListener("touchcancel", () => { touch = undefined; });
-frame.addEventListener("touchend", e => {
-  if (!touch || e.touches.length) return;
-  const dx = touch.x - e.changedTouches[0].clientX;
-  const dy = touch.y - e.changedTouches[0].clientY;
-  const start = touch.chapter;
-  touch = undefined;
-  if (window.visualViewport && window.visualViewport.scale > 1) return;
-  if (Math.abs(dx) > Math.max(56, 1.6 * Math.abs(dy))) go(start + Math.sign(dx));
-  // Finish a deliberate short swipe even when it covered less than half a page.
-  else if (!overflows[start] && !motion.matches && Math.abs(dy) > Math.max(60, .12 * height, Math.abs(dx))) {
-    go(start + Math.sign(dy));
+function canDrag() {
+  return paged && (window.visualViewport?.scale ?? 1) <= 1;
+}
+
+window.addEventListener("touchstart", event => {
+  if (!canDrag() || event.touches.length !== 1) {
+    finger = undefined;
+    dragY = undefined;
+    return;
   }
+  const touch = event.touches[0];
+  finger = { x: touch.clientX, y: touch.clientY, origin: window.scrollY, chapter: current };
 }, { passive: true });
 
-steps.forEach((step, i) => step.addEventListener("click", () => go(i)));
-prev.addEventListener("click", () => go(current - 1));
-next.addEventListener("click", () => go(current + 1));
-hint.addEventListener("click", () => go(current === last ? 0 : current + 1));
-window.addEventListener("scroll", schedule, { passive: true });
-window.addEventListener("resize", measure);
-window.addEventListener("pageshow", measure);
-motion.addEventListener?.("change", () => {
-  if (travel) go(travel.index);
-  current = -1;
+window.addEventListener("touchmove", event => {
+  if (!finger || event.touches.length !== 1 || !canDrag() || motion.matches) return;
+  const touch = event.touches[0];
+  const dy = finger.y-touch.clientY;
+  if (Math.abs(dy) < Math.abs(finger.x-touch.clientX)) return;
+  if (travel) {
+    // Pick up a moving scene at its current position, even on a quick reversal.
+    finger.origin = window.scrollY;
+    finger.chapter = current;
+    travel = undefined;
+  }
+  const min = starts[Math.max(0,finger.chapter-1)], max = starts[Math.min(last,finger.chapter+1)];
+  dragY = Math.max(min, Math.min(max, finger.origin+dy));
   schedule();
+}, { passive: true });
+
+window.addEventListener("touchend", event => {
+  const start = finger;
+  finger = undefined;
+  if (!start || !canDrag() || event.touches.length) return;
+  const dx = start.x-event.changedTouches[0].clientX;
+  const dy = start.y-event.changedTouches[0].clientY;
+  const delta = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+  if (Math.abs(delta) < 6 && travel) return;
+  const jump = Math.abs(delta) >= Math.min(75,.12*height) ? Math.sign(delta) : 0;
+  const offset = start.origin - starts[start.chapter];
+  const returning = jump * offset < -1;
+  go(returning ? start.chapter : Math.max(0,Math.min(last,start.chapter + jump)));
+}, { passive: true });
+window.addEventListener("touchcancel", () => {
+  if (finger) go(current);
+  finger = undefined;
+}, { passive: true });
+
+steps.forEach((button,index) => button.addEventListener("click",() => go(index)));
+prev.addEventListener("click", () => step(-1));
+next.addEventListener("click", () => step(1));
+hint.addEventListener("click", () => current === last ? go(0) : step(1));
+window.addEventListener("scroll",schedule,{passive:true});
+window.addEventListener("resize",measure);
+window.addEventListener("pageshow",measure);
+window.addEventListener("pagehide", () => {
+  travel = finger = dragY = undefined;
+  cancelAnimationFrame(request);
+  request = 0;
+  if (paged) window.scrollTo(0,starts[current]);
 });
+motion.addEventListener("change", () => { travel = undefined; measure(); });
 root.classList.add("journey");
 measure();
 document.fonts.ready.then(measure);

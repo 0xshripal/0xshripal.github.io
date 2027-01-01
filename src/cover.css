@@ -1,3 +1,5 @@
+/* On exit, position the destination before the shared scene shrinks into it. */
+html:has(#journey:target) { scroll-behavior: auto; }
 #journey { margin-bottom: clamp(2.5rem, 6vw, 5rem); scroll-margin-top: 1rem; }
 #journey {
   --pad: clamp(1.4rem, 5vw, 4.4rem);
@@ -80,7 +82,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  ::view-transition-group(journey) { animation-duration: .64s; animation-timing-function: cubic-bezier(.19, .8, .21, 1); }
+  ::view-transition-group(journey) { animation-duration: .48s; animation-timing-function: cubic-bezier(.19, .8, .21, 1); }
   .journey-cover::before, .journey-start svg { transition: transform .65s cubic-bezier(.22, .61, .36, 1); }
   .journey-cover:hover::before { transform: scale(1.05); }
   .journey-cover:hover .journey-start svg { transform: translate(2px, -2px) rotate(12deg); }

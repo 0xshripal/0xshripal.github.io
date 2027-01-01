@@ -64,12 +64,20 @@ export function JourneyPage({ base }: { base: string }) {
         <span className="signature"><Compass size={21} aria-hidden="true" />0xshripal <span>/</span> Project journey</span>
         <a className="exit" aria-label="Close journey" title="Close journey (Esc)" href={back}><X size={20} /></a>
       </header>
-      <canvas className="sky" aria-hidden="true" />
+      <div className="sky" aria-hidden="true">
+        {chapters.map((chapter, index) => (
+          <picture key={chapter.art}>
+            <source media="(max-aspect-ratio: 1/1)" srcSet={base + "journey-art/" + chapter.art + "-mobile.webp"} />
+            <img src={base + "journey-art/" + chapter.art + ".webp"} alt=""
+              fetchPriority={index === 0 ? "high" : "low"} decoding="async" />
+          </picture>
+        ))}
+      </div>
       <div className="scenes">
         {chapters.map((chapter, index) => (
           <section key={chapter.label} className="scene" data-art={chapter.art} aria-labelledby={`chapter-${index}`}>
             <div className="content">
-              <div className="symbol" aria-hidden="true" />
+              <div className="symbol" aria-hidden="true"><canvas width="480" height="480" /></div>
               <p className="topic">{chapter.topic}</p>
               <h1 id={`chapter-${index}`}>{chapter.title}</h1>
               <p className="copy">{chapter.story}</p>
