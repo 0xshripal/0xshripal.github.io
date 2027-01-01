@@ -24,9 +24,10 @@ const colors = scenes.map((scene,i) => {
 let starts: number[] = [], overflow: number[] = [];
 let height = 0, current = -1, request = 0;
 let paged = false;
-let travel: { from: number; index: number; start: number; duration: number } | undefined;
-let finger: { x: number; y: number; origin: number; chapter: number } | undefined;
-let dragY: number | undefined;
+let travel: { from: number; index: number; start: number; duration: number; slope: number } | undefined;
+let velocity = 0;
+let wheel: { at: number; direction: number; base: number; unit: number; distance: number } | undefined;
+let finger: { x: number; y: number; base?: number; vertical?: boolean } | undefined;
 let lastPaint = -1;
 
 function select(index: number) {
@@ -88,13 +89,16 @@ function schedule() {
 
 function update(now: number) {
   request = 0;
-  if (dragY !== undefined) {
-    window.scrollTo(0,dragY);
-    dragY = undefined;
-  } else if (travel) {
-    const t = clamp((now - travel.start) / travel.duration);
-    const dest = starts[travel.index];
-    window.scrollTo(0, travel.from + (dest - travel.from)*ease(t));
+  if (travel) {
+    // A cubic with the incoming velocity at the start and zero velocity at the end.
+    // Extending the target mid-gesture keeps the scenery moving through each chapter.
+    const { from, index, start, duration, slope } = travel;
+    const t = clamp((now - start) / duration);
+    const remaining = 1 - t;
+    const span = starts[index] - from;
+    const y = from + span*ease(t) + slope*t*remaining*remaining;
+    velocity = (6*span*t*remaining + slope*remaining*(1-3*t)) / duration;
+    window.scrollTo(0, y);
     if (t < 1) schedule();
     else travel = undefined;
   }
@@ -116,60 +120,72 @@ function measure() {
   render(Math.max(0,window.scrollY));
 }
 
-function go(index: number) {
-  if (index < 0 || index > last) return;
+function go(target: number) {
+  const index = Math.max(0,Math.min(last,target));
   if (travel?.index === index) return;
   const from = window.scrollY;
-  const distance = Math.abs(starts[index]-from);
-  travel = undefined;
-  dragY = undefined;
-  if (distance < 2 || !paged || motion.matches || distance > height*1.6) {
-    // Jump directly across multiple chapters without cycling through the others.
+  const span = starts[index] - from;
+  const distance = Math.abs(span);
+  if (distance < 2 || !paged || motion.matches) {
+    travel = undefined;
+    velocity = 0;
     window.scrollTo(0,starts[index]);
     render(starts[index]);
-    if (paged && !motion.matches && distance > height*1.6) {
-      content[index].animate([{opacity: .3, transform: "translateY(16px)"}, {opacity: 1, transform: "none"}], {duration: 300, easing:"ease-out"});
-    }
     return;
   }
-  travel = { from, index, start: performance.now(), duration: 575*Math.sqrt(distance/height) };
+
+  // About 340 ms for one chapter and 740 ms for all six, in a single pass.
+  const pages = distance / height;
+  const duration = (260 + 80*pages) * Math.min(1,Math.sqrt(pages));
+  // Bound the tangent to avoid overshooting a nearby target. Reverse from rest.
+  const slope = span * Math.min(3,Math.max(0,velocity*duration/span));
+  travel = { from, index, start: performance.now(), duration, slope };
   schedule();
 }
 
-// Reverse to the departing chapter from the exact pixel currently on screen.
-// A new input never has to wait for the previous animation to finish.
-function step(direction: number) {
+// Repeated input extends the pending destination. When reversing, start from the
+// visible chapter boundary, even if the old destination was several screens away.
+function originFor(direction: number) {
   if (travel) {
-    const heading = Math.sign(starts[travel.index]-travel.from);
-    if (heading !== direction) {
-      go(travel.index + direction);
-      return;
-    }
+    if (Math.sign(starts[travel.index] - travel.from) === direction) return travel.index;
+    if (Math.abs(window.scrollY-travel.from) < 2 && Math.abs(starts[current]-window.scrollY) < 2)
+      return current - direction;
   }
-  go(current + direction);
+  return (starts[current]-window.scrollY)*direction > 1 ? current-direction : current;
 }
 
-let wheelAt = -Infinity, advancedAt = -Infinity, wheelDirection = 0, accumulated = 0;
+function step(direction: number) {
+  go(originFor(direction) + direction);
+}
+
+function chapterCount(distance: number, unit: number) {
+  return Math.min(last, Math.max(1,Math.round(distance/unit)));
+}
+
+function wheelUnit(event: WheelEvent) {
+  if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) return 1;
+  if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) return 3;
+  const delta = Math.abs(event.deltaY);
+  // Use fine movements for a quarter-screen swipe. A mouse tick can also
+  // have fractional pixels when the browser zoom or display scale changes.
+  if (delta < 32) return height / (4*last);
+  // A traditional wheel typically reports 100 or 120 pixels per detent.
+  const pixels = Math.round(delta);
+  return pixels % 120 === 0 && pixels % 100 !== 0 ? 120 : 100;
+}
+
 window.addEventListener("wheel", event => {
   if (!paged || event.ctrlKey || event.metaKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
   if (event.cancelable) event.preventDefault();
   const now = performance.now();
   const direction = Math.sign(event.deltaY);
-  const delta = Math.abs(event.deltaY) * (event.deltaMode ? 16 : 1);
-  // A reversal starts immediately. Keep long, deliberate rolls moving without
-  // counting the small decaying trackpad events as another chapter.
-  if (now-wheelAt > 145 || direction !== wheelDirection ||
-      (!travel && now-advancedAt >= 575 && delta >= 32)) {
-    accumulated = 0;
-    advancedAt = -Infinity;
+  if (!wheel || now-wheel.at > 170 || direction !== wheel.direction) {
+    wheel = { at: now, direction, base: originFor(direction), unit: wheelUnit(event), distance: 0 };
   }
-  wheelAt = now;
-  wheelDirection = direction;
-  accumulated += delta;
-  if (advancedAt === -Infinity && accumulated >= 6) {
-    step(direction);
-    advancedAt = now;
-  }
+  wheel.at = now;
+  wheel.distance += Math.abs(event.deltaY);
+  if (event.deltaMode === WheelEvent.DOM_DELTA_PIXEL && wheel.distance < 6) return;
+  go(wheel.base + direction * chapterCount(wheel.distance, wheel.unit));
 }, { passive: false });
 
 document.addEventListener("keydown", event => {
@@ -184,6 +200,7 @@ document.addEventListener("keydown", event => {
   if (event.key !== "Home" && event.key !== "End" && !Object.prototype.hasOwnProperty.call(keys,event.key)) return;
   event.preventDefault();
   if (event.repeat) return;
+  wheel = undefined;
   if (event.key === "Home") go(0);
   else if (event.key === "End") go(last);
   else step(keys[event.key]);
@@ -194,49 +211,42 @@ function canDrag() {
 }
 
 window.addEventListener("touchstart", event => {
-  if (!canDrag() || event.touches.length !== 1) {
-    finger = undefined;
-    dragY = undefined;
-    return;
-  }
+  wheel = undefined;
+  finger = undefined;
+  if (!canDrag() || event.touches.length !== 1) return;
   const touch = event.touches[0];
-  finger = { x: touch.clientX, y: touch.clientY, origin: window.scrollY, chapter: current };
+  finger = { x: touch.clientX, y: touch.clientY };
 }, { passive: true });
+
+function swipe(touch: Touch) {
+  if (!finger || !canDrag()) return;
+  const dx = finger.x-touch.clientX;
+  const dy = finger.y-touch.clientY;
+  // Lock the dominant axis once the gesture clears tap jitter.
+  if (finger.vertical === undefined) {
+    if (Math.max(Math.abs(dx),Math.abs(dy)) < 10) return;
+    finger.vertical = Math.abs(dy) >= Math.abs(dx);
+  }
+  const delta = finger.vertical ? dy : dx;
+  const direction = Math.sign(delta);
+  finger.base ??= originFor(direction);
+  const unit = (finger.vertical ? height : root.clientWidth) / (4*last);
+  const count = Math.abs(delta) < 10 ? 0 : chapterCount(Math.abs(delta),unit);
+  go(finger.base + direction * count);
+}
 
 window.addEventListener("touchmove", event => {
-  if (!finger || event.touches.length !== 1 || !canDrag() || motion.matches) return;
-  const touch = event.touches[0];
-  const dy = finger.y-touch.clientY;
-  if (Math.abs(dy) < Math.abs(finger.x-touch.clientX)) return;
-  if (travel) {
-    // Pick up a moving scene at its current position, even on a quick reversal.
-    finger.origin = window.scrollY;
-    finger.chapter = current;
-    travel = undefined;
-  }
-  const min = starts[Math.max(0,finger.chapter-1)], max = starts[Math.min(last,finger.chapter+1)];
-  dragY = Math.max(min, Math.min(max, finger.origin+dy));
-  schedule();
+  if (event.touches.length === 1 && !motion.matches) swipe(event.touches[0]);
 }, { passive: true });
-
 window.addEventListener("touchend", event => {
-  const start = finger;
+  if (!event.touches.length) swipe(event.changedTouches[0]);
   finger = undefined;
-  if (!start || !canDrag() || event.touches.length) return;
-  const dx = start.x-event.changedTouches[0].clientX;
-  const dy = start.y-event.changedTouches[0].clientY;
-  const delta = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
-  if (Math.abs(delta) < 6 && travel) return;
-  const jump = Math.abs(delta) >= Math.min(75,.12*height) ? Math.sign(delta) : 0;
-  const offset = start.origin - starts[start.chapter];
-  const returning = jump * offset < -1;
-  go(returning ? start.chapter : Math.max(0,Math.min(last,start.chapter + jump)));
 }, { passive: true });
 window.addEventListener("touchcancel", () => {
-  if (finger) go(current);
   finger = undefined;
 }, { passive: true });
 
+frame.addEventListener("click", () => { wheel = undefined; });
 steps.forEach((button,index) => button.addEventListener("click",() => go(index)));
 prev.addEventListener("click", () => step(-1));
 next.addEventListener("click", () => step(1));
@@ -245,12 +255,20 @@ window.addEventListener("scroll",schedule,{passive:true});
 window.addEventListener("resize",measure);
 window.addEventListener("pageshow",measure);
 window.addEventListener("pagehide", () => {
-  travel = finger = dragY = undefined;
+  travel = finger = wheel = undefined;
+  velocity = 0;
   cancelAnimationFrame(request);
   request = 0;
   if (paged) window.scrollTo(0,starts[current]);
 });
-motion.addEventListener("change", () => { travel = undefined; measure(); });
+motion.addEventListener("change", () => {
+  if (travel && motion.matches) {
+    const target = travel.index;
+    travel = undefined;
+    go(target);
+  }
+  measure();
+});
 root.classList.add("journey");
 measure();
 document.fonts.ready.then(measure);
