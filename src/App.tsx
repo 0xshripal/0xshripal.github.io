@@ -1,7 +1,7 @@
 import React from "react";
 import {
   ArrowDown, ArrowUp, ArrowUpRight, Check, CodeXml, Copy, Database,
-  FlaskConical, Globe2, Mail, MapPin, Terminal, Wrench,
+  Globe2, Mail, MapPin, Terminal, Wrench,
 } from "lucide-react";
 import { SiGithub, SiInstagram } from "react-icons/si";
 import { InstagramCard, ServerCard, instagramLink } from "./components/CommunityCards";
@@ -60,22 +60,13 @@ function Hero() {
   );
 }
 
-function Projects({ base }: { base: string }) {
+function Projects() {
   return (
     <section className="wrap block" id="projects" aria-labelledby="projects-title">
       <div className="section-head">
         <h2 id="projects-title">Selected projects</h2>
         <a className="github" href={github}><SiGithub size={17} /> GitHub <ArrowUpRight size={15} /></a>
       </div>
-      <a className="project" href={base + "prayog-lab/"}>
-        <span className="mark"><FlaskConical size={24} /></span>
-        <span>
-          <strong>PrayogLab</strong>
-          <span className="summary">A virtual lab for Class 12 physics and chemistry, in Hindi and English.</span>
-        </span>
-        <span className="type">JavaScript</span>
-        <ArrowUpRight className="out" size={20} />
-      </a>
       <a className="project" href={github + "/0xshripal.github.io"}>
         <span className="mark"><Terminal size={24} /></span>
         <span>
@@ -137,7 +128,7 @@ export default function App({ base }: { base: string }) {
       <Header base={base} />
       <main>
         <Hero />
-        <Projects base={base} />
+        <Projects />
         <Journey base={base} />
         <Stack />
         <Contact base={base} />
