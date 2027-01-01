@@ -19,7 +19,7 @@ The original site was adapted from Rai Minimal Portfolio. The supplied template 
 
 ## Project journey
 
-The homepage cover links to `/journey/`. Vite generates both pages. A wheel gesture, arrow key, swipe or chapter button picks a complete chapter. Close or Escape returns to `/#journey`. Without scripting, all eight chapters are readable on the separate page.
+The homepage cover links to `/journey/`. Vite generates both pages. Scroll or swipe vertically through seven full-screen chapters. The artwork follows the scroll position. Arrow keys and chapter buttons also navigate, and Close or Escape returns to `/#journey`. Reduced motion disables the animated transitions. All seven chapters are readable without JavaScript.
 
 ## Instagram story ring
 

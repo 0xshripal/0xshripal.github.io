@@ -1,5 +1,4 @@
-// Project a small cloud of 3D points. All four models share point indices,
-// so scrolling backwards retraces the same paths without a physics loop.
+// Shared point indices make a reverse scroll retrace the same flight.
 const tau = Math.PI * 2;
 const { cos, sin, abs, exp, sqrt } = Math;
 type Point = [number, number, number];
@@ -42,27 +41,6 @@ const book: Model = (u, v, w) => {
   return [side * x * .9, .23 - arch - (w < .54 ? page * .57 : .32) * sqrt(x) + z * .53, z - x * .06];
 };
 
-const flask: Model = (u, v, w) => {
-  const a = u * tau;
-  let y = v * 1.46 - .76;
-  let r = .152 + Math.max(0, y + .22) * .557;
-  if (w < .12) { y = -.76 + .052 * v; r = .194; }
-  else if (w < .21) { y = .7; r = .665 - .034 * v; }
-  else if (w < .49) {
-    y = .24 + .065 * sin(6 * v * cos(a));
-    r = sqrt(v) * (.152 + (y + .22) * .557);
-  } else if (w < .66) {
-    y = .24 + v * .46;
-    r = sqrt((w - .49) / .17) * (.152 + (y + .22) * .557);
-  } else if (w < .74) {
-    const bubble = Math.floor(v * 8);
-    r = .026 + bubble * .005;
-    return [.136 * cos(bubble * 12.7) + r * cos(a), .14 - bubble * .142 + r * sin(a), .02];
-  } else if (w < .84) {
-    return [Math.sign(u - .5) * r, y, 0];
-  }
-  return [r * cos(a), y + .17 * r * sin(a), r * sin(a)];
-};
 
 const summit: Model = (u, v, w) => {
   if (w < .19) {
@@ -136,58 +114,191 @@ const trophy: Model = (u, v, w) => {
   return [r * cos(a), y, r * sin(a)];
 };
 
-const tones = [[110, 201, 255], [93, 179, 255], [179, 142, 255], [50, 230, 209],
-  [255, 143, 112], [192, 170, 255], [255, 170, 93], [255, 212, 113]];
+const subjects: Record<string, { model: Model; yaw: number; rgb: Point }> = {
+  signature: { model: signature, yaw: -.17, rgb: [108, 199, 255] },
+  terminal:  { model: terminal,  yaw: -.37, rgb: [100, 240, 211] },
+  book:      { model: book,      yaw: -.32, rgb: [204, 155, 255] },
+  gamepad:   { model: gamepad,   yaw: -.22, rgb: [255, 135, 112] },
+  cube:      { model: cube,      yaw: -.57, rgb: [139, 150, 255] },
+  summit:    { model: summit,    yaw: .32,  rgb: [114, 224, 255] },
+  trophy:    { model: trophy,    yaw: -.24, rgb: [255, 206, 123] },
+};
 
+type Context = CanvasRenderingContext2D;
 
-export function createArtwork(canvas: HTMLCanvasElement, compact: boolean) {
-  const ctx = canvas.getContext("2d");
+function glow(ctx: Context, x: number, y: number, w: number, h: number, tint: string, alpha: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(w, h);
+  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  gradient.addColorStop(0, 'rgba(' + tint + ',' + alpha + ')');
+  gradient.addColorStop(.43, 'rgba(' + tint + ',' + alpha * .35 + ')');
+  gradient.addColorStop(1, 'rgba(' + tint + ',0)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
+
+// Draw the nearest ridges first and keep a horizon for each column. Skipping
+// hidden segments avoids painting the entire screen once for every row.
+function landscape(ctx: Context, width: number, height: number, p: number, flight: number, tint: string) {
+  const small = width < 700;
+  const rows = small ? 48 : 68;
+  const columns = Math.min(245, Math.max(135, Math.ceil(width / 7)));
+  const skyline = new Float32Array(columns + 1).fill(height);
+  const lines = new Path2D();
+  const ridgeY = height * (.66 - flight * .23);
+  const depth = height * .63;
+  const profile = ctx.createLinearGradient(0, 0, width, 0);
+  const spread = Math.min(.14, 195 / width);
+  for (const [stop, alpha] of [[0,.27],[spread,small ? .12 : .32],[.38,.025],[.62,.025],[1-spread,small ? .12 : .32],[1,.27]]) {
+    profile.addColorStop(stop, 'rgba(' + tint + ',' + alpha + ')');
+  }
+  const dx = width / columns;
+  for (let row = rows; row >= 0; row--) {
+    const z = row / rows;
+    const shift = p * (1.17 + z * 1.32);
+    const y = ridgeY + (.6 * z + .4 * z * z) * depth;
+    let visible = false;
+    for (let col = 0; col <= columns; col++) {
+      const x = col / columns;
+      const edge = abs(2 * x - 1);
+      const t = x * (1.58 - .33 * z) + shift * .23;
+      const swell = .15 + .081 * sin(10 * t + 5 * z) + .066 * cos(16 * t - 8 * z)
+        + .039 * sin(28 * t + 11 * z + shift) + .013 * sin(49 * t - 19 * z);
+      const trough = .14 * (1 - edge) * (1 - flight);
+      const amp = (.09 + edge * .95 + flight * .65) * (1 + z * .2);
+      const yy = y + height * (trough - amp * swell);
+      if (yy >= skyline[col]) {
+        visible = false;
+      } else {
+        if (visible) lines.lineTo(dx * col, yy);
+        else lines.moveTo(dx * col, yy);
+        visible = true;
+        skyline[col] = yy;
+      }
+    }
+  }
+  ctx.fillStyle = "#050b1a";
+  ctx.beginPath();
+  ctx.moveTo(0, height);
+  for (let col = 0; col <= columns; col++) ctx.lineTo(dx * col, skyline[col]);
+  ctx.lineTo(width, height);
+  ctx.fill();
+  ctx.strokeStyle = profile;
+  ctx.lineWidth = .8;
+  ctx.stroke(lines);
+}
+
+function orbit(ctx: Context, x: number, y: number, r: number, p: number, tint: string, flight: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(p * 1.65 - .36);
+  ctx.strokeStyle = 'rgb(' + tint + ')';
+  ctx.lineWidth = .85;
+  for (let layer = 0; layer < 3; layer++) {
+    ctx.globalAlpha = [.32, .42, .14][layer] * (1 - flight);
+    ctx.setLineDash(layer === 1 ? [1, 5] : []);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * [1,1.07,1.15][layer], 0, tau);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#fff';
+  ctx.globalAlpha = 1 - flight;
+  for (let i = 0; i < 4; i++) {
+    const a = i * tau / 4;
+    const dx = r * cos(a), dy = r * sin(a);
+    glow(ctx, dx, dy, 14, 14, tint, .65);
+    ctx.beginPath();
+    ctx.arc(dx, dy, i % 2 === 0 ? 2.4 : 1.45, 0, tau);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function createArtwork(canvas: HTMLCanvasElement, keys: string[]) {
+  const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) return;
-  const count = compact ? 2600 : 5400;
-  const models = [signature, terminal, book, flask, gamepad, cube, summit, trophy];
+  const compact = innerWidth <= 760 || (navigator.hardwareConcurrency || 8) <= 4;
+  const count = compact ? 1650 : 2850;
+  const models = keys.map(key => subjects[key]);
   const shapes = models.map(() => new Float32Array(count * 3));
   let seed = 17;
   const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
+  const spray = new Float32Array(count * 3);
   for (let n = 0; n < count; n++) {
     const u = random(), v = random(), w = random();
-    for (let j = 0; j < models.length; j++) shapes[j].set(models[j](u, v, w), 3 * n);
+    models.forEach(({model}, j) => shapes[j].set(model(u, v, w), 3 * n));
+    const angle = u * tau;
+    const radius = .06 + .91 * v * v;
+    spray.set([radius * cos(angle), radius * sin(angle), w], n * 3);
   }
+  const stars = Array.from({ length: compact ? 360 : 960 }, () => ({
+    x: random() - .5, y: random() - .5, z: random(), light: random(),
+  }));
 
-  const yawByModel = [-.17, -.4, -.4, -.4, -.23, -.42, .4, -.3];
-  return (i: number, j: number, mix: number, intro = 0) => {
-    const burst = 4 * mix * (1 - mix) + intro;
-    const yaw = yawByModel[i] * (1-mix) + yawByModel[j] * mix + burst * 1.25;
-    const pitch = -.10 * (1 - burst);
-    const cy = cos(yaw), sy = sin(yaw), cp = cos(pitch), sp = sin(pitch);
-    const from = shapes[i], to = shapes[j];
-    const size = canvas.width;
-    const unit = size * .398;
-    const rgb = tones[i].map((c, k) => Math.round(c + (tones[j][k] - c) * mix));
-    const tint = rgb.join(", ");
-    canvas.closest?.<HTMLElement>(".journey-frame")?.style.setProperty("--tint", tint);
-    ctx.clearRect(0, 0, size, size);
-    ctx.globalCompositeOperation = "lighter";
-    // Draw in bands to minimize state changes even on low-end mobile GPUs.
-    const colors = ["rgb(" + tint + ")", "rgb(" + tint + ")", "#daf3ff", "#ffffff"];
-    for (let band = 0; band < colors.length; band++) {
-      ctx.fillStyle = colors[band];
-      const dot = size * (compact ? .0048 : .00355) * (1 - band * .14);
-      for (let k = band * 3; k < from.length; k += 12) {
-        let x = from[k] + mix * (to[k] - from[k]);
-        let y = from[k + 1] + mix * (to[k + 1] - from[k + 1]);
-        let z = from[k + 2] + mix * (to[k + 2] - from[k + 2]);
-        if (burst) {
-          x += burst * (.42 * sin(k) - .48 * y);
-          y += burst * (.32 * cos(7 * k) + .42 * x);
-          z += burst * .65 * sin(3 * k);
-        }
-        const depth = z * cy - x * sy;
-        const scale = 3.6 / (3.6 - depth * cp - y * sp);
-        const px = (x * cy + z * sy) * scale * unit + size * .5;
-        const py = (y * cp - depth * sp) * scale * unit + size * .5;
-        ctx.globalAlpha = (.56 + .33 * depth) * (1 - intro) * (1 - band * .11);
-        ctx.fillRect(px, py, dot * scale, dot * scale);
+  return (position: number, center: number, size: number, w: number, h: number, entrance: number) => {
+    const i = Math.floor(position), j = Math.min(i + 1, models.length - 1);
+    const t = position - i;
+    const mix = t * t * (3 - 2 * t);
+    const flight = Math.max(entrance, sin(Math.PI * t) ** 2);
+    const tint = models[i].rgb.map((c, k) => Math.round(c + (models[j].rgb[k] - c) * mix)).join(",");
+    const cx = w * .5, cy = center + (h * .48 - center) * flight;
+    const span = Math.max(w, h);
+    ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#040917";
+    ctx.fillRect(0, 0, w, h);
+    const phase = position * 2.25;
+    glow(ctx, w * (.5 + .4 * sin(phase - 1.3)), h * (.58 - .26 * flight), w * .69, h * .69, tint, .24);
+    glow(ctx, w * (.5 + .48 * cos(phase)), h * (.47 + .2 * sin(phase)), w * .53, h * .62, tint, .17);
+    glow(ctx, cx, cy, size * .75 + 1, size * .66 + 1, tint, .18);
+    ctx.fillStyle = "#e4f4ff";
+    for (const star of stars) {
+      const z = (star.z + 1 - position * .72 % 1) % 1;
+      const scale = 1 / (.15 + z);
+      const x = cx + star.x * w * scale;
+      const y = h * (.42 + star.y * scale);
+      if (x < 0 || x > w || y < 0 || y > h) continue;
+      const d = .64 + star.light * star.light * 1.3;
+      ctx.globalAlpha = (.45 + .55 * star.light) * (1 - z) * Math.min(1, z * 18);
+      ctx.fillRect(x, y, d, d);
+      if (star.light > .978) {
+        ctx.fillRect(x - 3, y + .45, 7.6, .65);
+        ctx.fillRect(x + .45, y - 3, .65, 7.6);
       }
     }
+    ctx.globalAlpha = 1;
+    landscape(ctx, w, h, position, flight, tint);
+    if (size < 30) return tint;
+    orbit(ctx, cx, cy, .39 * size + flight * span * .55, position, tint, flight);
+
+    const yaw = models[i].yaw * (1 - mix) + models[j].yaw * mix + flight * 1.8;
+    const c = cos(yaw), s = sin(yaw);
+    const from = shapes[i], to = shapes[j];
+    const radius = size * (models[i].model === summit ? .31 : .35);
+    const burst = flight * span;
+    const spin = Math.PI * mix;
+    const dx = cos(spin), dy = sin(spin);
+    ctx.globalCompositeOperation = "lighter";
+    for (let band = 0; band < 4; band++) {
+      ctx.fillStyle = band < 3 ? 'rgb(' + tint + ')' : '#fbfcff';
+      const dot = Math.min(2.2, Math.max(.95, size * .006)) * (1 - band * .115);
+      for (let k = band * 3; k < from.length; k += 12) {
+        const x = from[k] + mix * (to[k] - from[k]);
+        const y = from[k + 1] + mix * (to[k + 1] - from[k + 1]);
+        const z = from[k + 2] + mix * (to[k + 2] - from[k + 2]);
+        const depth = z * c - x * s;
+        const scale = 3.6 / (3.6 - depth);
+        const px = (x*c + z*s) * scale * radius + cx + burst * (spray[k]*dx - spray[k+1]*dy);
+        const py = (y + depth*.075) * scale * radius + cy + burst * (spray[k]*dy + spray[k+1]*dx);
+        const width = dot * scale + flight * spray[k+2] * 1.4;
+        ctx.globalAlpha = (.57 + .32 * depth) * (1 - band * .12);
+        ctx.fillRect(px, py, width, width);
+      }
+    }
+    return tint;
   };
 }
